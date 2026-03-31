@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenShift Support Engineer Quiz — OCP 4.19+</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#e6edf3;--muted:#8b949e;--subtle:#484f58;
+  --green:#00c896;--green-dim:rgba(0,200,150,0.1);--green-border:rgba(0,200,150,0.3);
+  --red:#f85149;--red-dim:rgba(248,81,73,0.1);--red-border:rgba(248,81,73,0.3);
+  --blue:#58a6ff;--blue-dim:rgba(88,166,255,0.1);
+  --yellow:#e3b341;--yellow-dim:rgba(227,179,65,0.1);
+  --purple:#bc8cff;--purple-dim:rgba(188,140,255,0.1);
+  --orange:#f0883e;--orange-dim:rgba(240,136,62,0.1);
+  --pink:#ff7b72;--pink-dim:rgba(255,123,114,0.1);
+  --teal:#39d353;--teal-dim:rgba(57,211,83,0.1);
+  --cyan:#79c0ff;--cyan-dim:rgba(121,192,255,0.1);
+  --rose:#ffa198;--rose-dim:rgba(255,161,152,0.1);
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:260px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar-head{padding:1.25rem 1rem 1rem;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:9px;margin-bottom:.75rem}
+.logo-dot{width:28px;height:28px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-dot svg{width:16px;height:16px}
+.logo-name{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--muted)}
+.score-panel{background:var(--surface2);border-radius:8px;padding:.75rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;text-align:center}
+.sp-val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:500}
+.sp-val.g{color:var(--green)}
+.sp-val.r{color:var(--red)}
+.sp-val.b{color:var(--blue)}
+.sp-lbl{font-size:10px;color:var(--muted);margin-top:2px}
+
+.sidebar-topics{flex:1;overflow-y:auto;padding:.75rem .75rem}
+.st-head{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem;padding-left:4px}
+.topic-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:background .12s;margin-bottom:2px}
+.topic-item:hover{background:var(--surface2)}
+.topic-item.active{background:var(--green-dim);border:1px solid var(--green-border)}
+.topic-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.topic-label{font-size:12px;color:var(--text);flex:1}
+.topic-count{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)}
+.topic-prog{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--green)}
+
+.sidebar-footer{padding:.75rem 1rem;border-top:1px solid var(--border)}
+.reset-btn{width:100%;font-family:'IBM Plex Mono',monospace;font-size:11px;padding:7px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;letter-spacing:.04em}
+.reset-btn:hover{background:var(--surface2);color:var(--text)}
+
+/* MAIN TOPBAR */
+.topbar{padding:.75rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;flex-shrink:0}
+.topbar-title{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.diff-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 8px;border-radius:4px;letter-spacing:.04em}
+.diff-easy{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.diff-medium{background:var(--yellow-dim);color:var(--yellow);border:1px solid rgba(227,179,65,.3)}
+.diff-hard{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
+.diff-scenario{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(188,140,255,.3)}
+.prog-wrap{display:flex;align-items:center;gap:.5rem}
+.prog-track{width:100px;height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
+.prog-txt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* QUESTION AREA */
+.q-area{flex:1;overflow-y:auto;padding:2rem 2.5rem}
+.q-wrap{max-width:760px;margin:0 auto;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.q-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;gap:1rem}
+.q-num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.topic-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 8px;border-radius:4px;letter-spacing:.03em;text-transform:uppercase}
+.q-text{font-size:16px;line-height:1.7;color:var(--text);font-weight:400;margin-bottom:1.5rem}
+.q-scenario{background:var(--surface2);border-left:3px solid var(--purple);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin-bottom:1.25rem;font-size:13px;line-height:1.7;color:var(--muted)}
+.q-scenario code{font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--surface);padding:1px 5px;border-radius:3px;color:var(--cyan)}
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+.option{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg);transition:border-color .12s,background .12s}
+.option:hover:not(.locked){border-color:var(--border2);background:var(--surface)}
+.opt-key{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:var(--muted);width:18px;flex-shrink:0;padding-top:2px}
+.opt-text{font-size:13.5px;color:var(--text);line-height:1.6}
+.opt-text code{font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:3px;color:var(--cyan)}
+.option.correct{border-color:var(--green-border);background:var(--green-dim)}
+.option.correct .opt-key{color:var(--green)}
+.option.correct .opt-text{color:#b7f0dd}
+.option.wrong{border-color:var(--red-border);background:var(--red-dim)}
+.option.wrong .opt-key{color:var(--red)}
+.option.wrong .opt-text{color:#ffc0bb}
+.option.reveal{border-color:var(--green-border);background:var(--green-dim);opacity:.55}
+.option.reveal .opt-key{color:var(--green)}
+.option.reveal .opt-text{color:#b7f0dd}
+
+.explanation{font-size:13px;line-height:1.75;color:var(--muted);border-left:2px solid var(--green);padding:12px 16px;background:var(--green-dim);border-radius:0 8px 8px 0;margin-bottom:1.5rem;display:none}
+.explanation.show{display:block}
+.explanation strong{color:var(--green);font-weight:500}
+.explanation code{font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:3px;color:var(--cyan)}
+
+.q-nav{display:flex;justify-content:space-between;align-items:center;padding-top:.5rem}
+.q-score{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+.q-score span{color:var(--green);font-weight:500}
+.btn{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px 20px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;transition:all .15s;letter-spacing:.04em}
+.btn:hover{border-color:var(--border2);background:var(--surface)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-green{background:var(--green);border-color:var(--green);color:#001a12;font-weight:600}
+.btn-green:hover{background:#00e0a8;border-color:#00e0a8}
+.btn-green:disabled{background:var(--surface2);border-color:var(--border2);color:var(--muted)}
+
+/* RESULTS */
+.results{max-width:760px;margin:0 auto;padding:2rem 2.5rem;animation:fadeUp .3s ease}
+.result-hero{text-align:center;padding:2rem 1rem}
+.result-pct{font-family:'IBM Plex Mono',monospace;font-size:72px;font-weight:500;color:var(--green);line-height:1}
+.result-frac{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);margin-top:.5rem}
+.result-grade{font-size:16px;font-weight:500;color:var(--text);margin-top:.75rem;margin-bottom:2rem}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:2rem}
+.rc{background:var(--surface2);border-radius:8px;padding:12px 14px;border:1px solid var(--border)}
+.rc-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.rc-val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;color:var(--text)}
+.rc-val.perf{color:var(--green)}
+.result-breakdown{margin-bottom:2rem}
+.rb-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:.75rem}
+.rb-row{display:flex;align-items:center;gap.12px;margin-bottom:8px}
+.rb-label{font-size:12px;color:var(--muted);width:140px;flex-shrink:0}
+.rb-bar-wrap{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin:0 10px}
+.rb-bar{height:100%;border-radius:3px;transition:width .6s}
+.rb-score{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);width:36px;text-align:right;flex-shrink:0}
+.diff-breakdown{margin-bottom:2rem}
+.result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* MOBILE */
+@media(max-width:700px){
+  .app{flex-direction:column;height:auto;overflow:auto}
+  .sidebar{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar-topics{max-height:200px}
+  .main{height:auto}
+  .q-area{padding:1.25rem 1rem}
+  .topbar{padding:.75rem 1rem}
+  .results{padding:1.25rem 1rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">
+        <div class="logo-dot"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#001a12" stroke-width="1.5"/><path d="M8 5v3l2 1.5" stroke="#001a12" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div><div class="logo-name">OCP Quiz Pro</div><div class="logo-sub">OCP 4.19+ · Support Engineers</div></div>
+      </div>
+      <div class="score-panel">
+        <div><div class="sp-val g" id="sc-correct">0</div><div class="sp-lbl">correct</div></div>
+        <div><div class="sp-val r" id="sc-wrong">0</div><div class="sp-lbl">wrong</div></div>
+        <div><div class="sp-val b" id="sc-remain">0</div><div class="sp-lbl">left</div></div>
+      </div>
+    </div>
+    <div class="sidebar-topics">
+      <div class="st-head">Topics</div>
+      <div id="topicList"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="reset-btn" onclick="resetQuiz()">↺ restart quiz</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Loading...</div>
+      <span class="diff-badge" id="diffBadge"></span>
+      <div class="prog-wrap">
+        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+        <span class="prog-txt" id="progTxt">0 / 0</span>
+      </div>
+    </div>
+    <div id="mainArea" style="flex:1;overflow-y:auto"></div>
+  </main>
+</div>
+
+<script>
+const TOPICS = [
+  {id:"registry",  label:"Image Registry",    color:"#58a6ff"},
+  {id:"imagestream",label:"Image Streams",    color:"#79c0ff"},
+  {id:"builds",    label:"Builds",            color:"#f0883e"},
+  {id:"shipwright",label:"Shipwright",        color:"#ffa198"},
+  {id:"pipelines", label:"Pipelines (Tekton)",color:"#e3b341"},
+  {id:"jenkins",   label:"Jenkins on OCP",    color:"#bc8cff"},
+  {id:"gitops",    label:"GitOps (Argo CD)",  color:"#00c896"},
+  {id:"devspaces", label:"Dev Spaces",        color:"#39d353"},
+  {id:"helm",      label:"Helm Charts",       color:"#ff7b72"},
+  {id:"serverless",label:"Serverless",        color:"#c9d1d9"},
+];
+
+// difficulty: easy | medium | hard | scenario
+const ALL_Q = [
+// ─────────────────────────────────────────────────────────────
+// IMAGE REGISTRY (20)
+// ─────────────────────────────────────────────────────────────
+{t:"registry",d:"easy",
+ q:"Which operator manages the internal image registry in OCP 4.19?",
+ o:["Image Registry Operator","Cluster Version Operator","Machine Config Operator","Ingress Operator"],
+ a:0,e:"The <strong>Image Registry Operator</strong> (cluster-image-registry-operator) manages the full lifecycle of the internal registry including storage, TLS and availability."},
+{t:"registry",d:"easy",
+ q:"What is the internal service hostname for the OCP image registry used within the cluster?",
+ o:["image-registry.openshift-image-registry.svc:5000","registry.openshift.svc:443","internal-registry.cluster.local:5000","docker-registry.default.svc:5000"],
+ a:0,e:"<strong>image-registry.openshift-image-registry.svc:5000</strong> is the in-cluster DNS name for the internal registry. Pipelines and builds reference this address to push/pull images."},
+{t:"registry",d:"easy",
+ q:"Which oc command exposes the internal registry externally by enabling the default Route?",
+ o:["oc patch configs.imageregistry/cluster --type merge -p '{\"spec\":{\"defaultRoute\":true}}'","oc expose svc/image-registry -n openshift-image-registry","oc create route passthrough registry -n openshift-image-registry","oc annotate imageregistry cluster expose=true"],
+ a:0,e:"Setting <strong>spec.defaultRoute: true</strong> on the imageregistry cluster CR causes the operator to auto-create an edge-terminated Route in the openshift-image-registry namespace."},
+{t:"registry",d:"easy",
+ q:"What is the default storage mode on bare metal OCP when no cloud provider is configured?",
+ o:["EmptyDir (non-persistent)","hostPath","Ceph RBD","NFS PVC"],
+ a:0,e:"Without cloud storage, the registry defaults to <strong>EmptyDir</strong> — data is lost when the pod restarts. Administrators must configure ODF, NFS, or another PVC-backed store for persistence."},
+{t:"registry",d:"medium",
+ q:"A support engineer notices the registry pod keeps restarting. Checking logs shows 'no storage configured'. What is the most likely fix?",
+ o:["Configure a PVC or object store in configs.imageregistry/cluster spec.storage","Restart the Image Registry Operator","Add more CPU limits to the registry pod","Disable the registry and use an external one"],
+ a:0,e:"The registry requires <strong>spec.storage</strong> to be set (PVC, S3, GCS, Azure Blob, etc.). Without it the pod will not start. Patch <code>configs.imageregistry/cluster</code> with the correct storage backend."},
+{t:"registry",d:"medium",
+ q:"What RBAC role allows a service account in namespace A to pull images from namespace B's internal registry?",
+ o:["system:image-puller (bound in namespace B)","cluster-reader","registry-editor","image-admin"],
+ a:0,e:"<code>oc policy add-role-to-user system:image-puller system:serviceaccount:A:default -n B</code> grants the SA in A pull access to images in B's registry namespace."},
+{t:"registry",d:"medium",
+ q:"After upgrading OCP to 4.19, the internal registry shows 'Degraded'. Which resource should you inspect first?",
+ o:["oc get co image-registry","oc get pods -n openshift","oc get pv","oc describe node"],
+ a:0,e:"<code>oc get co image-registry</code> shows the ClusterOperator status. Look at <strong>Conditions</strong> (Available, Progressing, Degraded) and the message field to understand the root cause."},
+{t:"registry",d:"medium",
+ q:"You need to mirror an external image to the internal registry without internet access on the node. Which tool is recommended?",
+ o:["oc image mirror","podman pull && podman push","skopeo copy","docker pull && docker tag"],
+ a:0,e:"<strong>oc image mirror</strong> uses OCP's built-in mirroring with credentials and supports TLS options. <code>skopeo copy</code> is also valid but <code>oc image mirror</code> is the preferred OCP-native approach."},
+{t:"registry",d:"hard",
+ q:"An engineer gets '401 Unauthorized' when pushing to the internal registry via podman. Which is the correct way to obtain a valid token?",
+ o:["podman login $(oc registry info) -u $(oc whoami) -p $(oc whoami -t)","podman login using admin/admin","oc login --registry-token","kubectl create secret docker-registry"],
+ a:0,e:"<code>oc whoami -t</code> returns the user's OAuth token, which is accepted by the internal registry as the password. <code>oc registry info</code> returns the registry hostname."},
+{t:"registry",d:"hard",
+ q:"The registry PVC is full causing builds to fail. You cannot resize the PV. What is the recommended immediate remediation?",
+ o:["Prune old images with 'oc adm prune images' then compact the registry","Delete the registry deployment and recreate","Increase node disk","Run 'oc adm top images'"],
+ a:0,e:"<strong>oc adm prune images</strong> removes unreferenced image layers from the registry store, reclaiming disk space without requiring PV resize or downtime."},
+{t:"registry",d:"hard",
+ q:"Which annotation on a namespace configures the registry to allow cross-namespace pull from that namespace?",
+ o:["openshift.io/image.insecureRepository is NOT used; instead oc policy add-role system:image-puller is the mechanism","registry.io/insecure: true","openshift.io/pull-access: global","namespace.openshift.io/registry: allow"],
+ a:0,e:"There is no annotation shortcut for cross-namespace pulls. The correct mechanism is RBAC: <code>oc policy add-role-to-user system:image-puller</code> bound to the source namespace."},
+{t:"registry",d:"scenario",
+ q:"Scenario: A build is failing with 'error: build error: Failed to push image: unauthorized'. The BuildConfig pushes to the internal registry. The build pod's service account is 'builder'. What should you check?",
+ o:["Verify 'builder' SA has system:image-pusher role in the namespace","Check if the registry pod is running","Check DNS resolution on the node","Verify the Dockerfile has no syntax errors"],
+ a:0,e:"The <strong>builder</strong> service account needs the <strong>system:image-pusher</strong> role to push to the internal registry. Run: <code>oc policy add-role-to-user system:image-pusher system:serviceaccount:&lt;ns&gt;:builder</code>"},
+{t:"registry",d:"scenario",
+ q:"Scenario: After setting configs.imageregistry/cluster to managementState: Removed, users cannot pull images. What happened?",
+ o:["The registry was undeployed — 'Removed' deletes the registry deployment entirely","The registry is paused but still serves pulls","Storage was wiped","The route was deleted only"],
+ a:0,e:"<strong>managementState: Removed</strong> causes the Image Registry Operator to delete the registry Deployment, storage PVC (if managed), and Route. Set it back to <strong>Managed</strong> to redeploy."},
+{t:"registry",d:"scenario",
+ q:"Scenario: A developer is trying to pull an image built in the 'dev' namespace into a pod in the 'prod' namespace. The pull fails with ImagePullBackOff. What is the correct fix without making the image public?",
+ o:["Add system:image-puller role for prod's SA in the dev namespace","Make the image publicly accessible","Copy the image to a public registry","Change the image pull policy to Never"],
+ a:0,e:"Run: <code>oc policy add-role-to-user system:image-puller system:serviceaccount:prod:default -n dev</code>. This grants the prod SA access to pull from the dev namespace registry without opening it publicly."},
+{t:"registry",d:"medium",
+ q:"Which field in configs.imageregistry/cluster controls the number of replica pods for the registry?",
+ o:["spec.replicas","spec.availability","spec.instances","spec.scale"],
+ a:0,e:"<strong>spec.replicas</strong> controls how many registry pods run. For HA, set replicas ≥ 2. The storage backend must support ReadWriteMany (RWX) if running multiple replicas."},
+{t:"registry",d:"medium",
+ q:"How do you configure the internal registry to use S3-compatible storage (e.g., Ceph RGW) on OCP 4.19?",
+ o:["Set spec.storage.s3 fields in configs.imageregistry/cluster","Create a StorageClass named 'registry-s3'","Mount an S3 FUSE volume to the registry pod","Use an imageContentSourcePolicy"],
+ a:0,e:"The <strong>spec.storage.s3</strong> section in <code>configs.imageregistry/cluster</code> accepts bucket, region, regionEndpoint, and a secret reference for credentials, enabling S3/Ceph RGW backends."},
+{t:"registry",d:"hard",
+ q:"What happens to the internal registry when you set 'managementState: Unmanaged' in configs.imageregistry/cluster?",
+ o:["The operator stops reconciling the registry — manual changes are preserved but not managed","The registry is deleted","The registry is scaled to 0","No effect — Unmanaged is not a valid value"],
+ a:0,e:"<strong>Unmanaged</strong> stops the operator from reconciling the registry resources. The registry keeps running but the operator will not fix drift or apply future operator-managed configs."},
+{t:"registry",d:"easy",
+ q:"Which command shows the current status of the internal registry ClusterOperator?",
+ o:["oc get co image-registry","oc get imageregistry","oc describe registry","oc status -n openshift-image-registry"],
+ a:0,e:"<code>oc get co image-registry</code> shows the AVAILABLE, PROGRESSING, and DEGRADED status columns. It's the first check when diagnosing registry issues."},
+{t:"registry",d:"medium",
+ q:"What is the purpose of the 'imageContentSourcePolicy' (or 'ImageDigestMirrorSet' in 4.13+) resource in relation to the internal registry?",
+ o:["It redirects image pull requests from an upstream registry to a local mirror (e.g., internal registry)","It sets quotas on image storage","It defines pull secrets for the registry","It configures registry TLS certificates"],
+ a:0,e:"<strong>ImageDigestMirrorSet / ImageTagMirrorSet</strong> (formerly ICSP) configures the container runtime to pull images from a mirror (like the internal registry) instead of the upstream source, enabling disconnected operation."},
+{t:"registry",d:"scenario",
+ q:"Scenario: A cluster upgrade is stalled with 'image-registry is not available'. The registry pod is stuck in Pending. What is the most likely cause?",
+ o:["The storage PVC is not bound — no PV available to satisfy the PVC claim","The registry image is wrong","The operator is broken","DNS is not resolving the registry hostname"],
+ a:0,e:"A Pending registry pod almost always means the <strong>PVC is unbound</strong>. Check <code>oc get pvc -n openshift-image-registry</code>. Provide a PV or configure EmptyDir/object storage to resolve."},
+
+// ─────────────────────────────────────────────────────────────
+// IMAGE STREAMS (20)
+// ─────────────────────────────────────────────────────────────
+{t:"imagestream",d:"easy",
+ q:"What is an OpenShift ImageStream?",
+ o:["An abstraction that tracks and references container images without storing the image data","A Docker registry running inside OpenShift","A build artifact storage system","A Kubernetes ConfigMap for storing image names"],
+ a:0,e:"An <strong>ImageStream</strong> is a virtual registry abstraction. It stores metadata (image references and history) but not the image data itself. It allows builds and deployments to react to image changes."},
+{t:"imagestream",d:"easy",
+ q:"What does an ImageStreamTag (IST) represent?",
+ o:["A named pointer to a specific image version within an ImageStream","A Docker tag stored in the internal registry","A build trigger","A secret for image authentication"],
+ a:0,e:"An <strong>ImageStreamTag</strong> (e.g., myapp:latest) is a named pointer to a specific image digest within an ImageStream, enabling stable references even as image content changes."},
+{t:"imagestream",d:"easy",
+ q:"Which command imports an external image into an existing ImageStream tag?",
+ o:["oc import-image mystream:tag --from=registry/image:tag --confirm","oc tag registry/image:tag mystream:tag","oc create imagestream mystream --from=registry/image:tag","oc push image mystream:tag"],
+ a:0,e:"<code>oc import-image</code> pulls image metadata from the external registry into the ImageStream. <code>--confirm</code> is needed when the image is from an insecure or untrusted registry."},
+{t:"imagestream",d:"easy",
+ q:"What does the 'scheduled: true' flag do on an ImageStreamTag import policy?",
+ o:["Periodically re-imports the tag from the upstream registry to detect new images","Schedules builds to run at a specific time","Sets an image expiration policy","Enables webhook triggers"],
+ a:0,e:"<strong>scheduled: true</strong> tells the Image Registry Operator to periodically re-check the upstream registry for the tag and update the IST if the image digest has changed, enabling automatic updates."},
+{t:"imagestream",d:"medium",
+ q:"Which oc command tags an existing image from namespace 'dev' into namespace 'prod'?",
+ o:["oc tag dev/myapp:latest prod/myapp:latest","oc copy image dev/myapp:latest prod/myapp:latest","oc import-image prod/myapp --from=dev/myapp:latest","oc mirror dev/myapp prod/myapp"],
+ a:0,e:"<code>oc tag</code> creates a new ImageStreamTag pointing to the same image. This is the canonical way to promote images between namespaces without re-pushing the image data."},
+{t:"imagestream",d:"medium",
+ q:"What is the difference between ImageStreamTag and ImageStreamImage?",
+ o:["IST is a mutable named pointer (can move); ISImage is an immutable reference to a specific digest","IST stores image data; ISImage stores metadata","ISImage is for external images only","There is no difference"],
+ a:0,e:"<strong>ImageStreamTag</strong> is a named alias that can be updated to point to newer digests. <strong>ImageStreamImage</strong> (e.g. myapp@sha256:abc) is an immutable reference to a specific image digest and cannot change."},
+{t:"imagestream",d:"medium",
+ q:"How do you prevent a DeploymentConfig from auto-rolling out when the ImageStream tag is updated?",
+ o:["Remove or set to false the imageChange trigger in the DeploymentConfig","Set the imagePullPolicy to Never","Delete the ImageStream","Set replicas to 0"],
+ a:0,e:"The <strong>imageChange trigger</strong> in a DeploymentConfig causes automatic rollouts on IST changes. Removing or disabling it prevents unintended rollouts during maintenance."},
+{t:"imagestream",d:"medium",
+ q:"A developer runs 'oc new-build' but the build fails because a referenced ImageStream tag doesn't exist. What is the fastest fix?",
+ o:["oc import-image <stream>:<tag> --from=<external-image> --confirm","oc create imagestream and wait","oc start-build with --from-image","Rebuild the entire cluster"],
+ a:0,e:"<code>oc import-image</code> creates and populates the IST from an external image. Once the IST exists and points to a valid image, the build can proceed."},
+{t:"imagestream",d:"hard",
+ q:"An ImageStream is stuck with status 'ImportSuccess: false'. What are the most likely causes?",
+ o:["Network connectivity to upstream registry, invalid credentials, or untrusted TLS certificate","Wrong namespace","ImageStream name conflict","Registry pod OOM"],
+ a:0,e:"Import failures are almost always due to: (1) firewall/proxy blocking registry access, (2) wrong pull secret, or (3) self-signed TLS cert not trusted. Check <code>oc describe is</code> for error messages."},
+{t:"imagestream",d:"hard",
+ q:"You need to mirror all images in an ImageStream to a disconnected registry. Which tool combination is recommended?",
+ o:["oc image mirror with the imagestream reference","skopeo sync with a YAML manifest","podman pull/push loop","Rclone with S3 backend"],
+ a:0,e:"<code>oc image mirror</code> can read from an ImageStream and push all referenced images to a target registry. For larger disconnected scenarios, <strong>oc mirror</strong> (mirror plugin) is preferred in OCP 4.10+."},
+{t:"imagestream",d:"scenario",
+ q:"Scenario: A DeploymentConfig is rolling out unexpectedly every few minutes. Pods are showing a different image than expected. What should you investigate?",
+ o:["Check if the ImageStream has 'scheduled: true' and an upstream image keeps changing","Check resource limits on the pod","Review network policies","Check the HPA settings"],
+ a:0,e:"<strong>Scheduled imports</strong> with <code>scheduled: true</code> + an image that changes frequently in the upstream registry can trigger repeated automatic rollouts via the imageChange trigger chain. Disable scheduling or pin to a digest."},
+{t:"imagestream",d:"scenario",
+ q:"Scenario: After promoting an image with 'oc tag dev/app:v1 prod/app:latest', the production pods are still pulling the old image. Why?",
+ o:["Pods already running do not automatically re-pull unless imagePullPolicy is Always and they restart","oc tag was run incorrectly","The pod needs a readiness probe","The service endpoints are stale"],
+ a:0,e:"Kubernetes only pulls a new image when a pod is created/restarted. Existing pods with <strong>imagePullPolicy: IfNotPresent</strong> continue using the cached image. Trigger a rollout to apply the new image."},
+{t:"imagestream",d:"easy",
+ q:"Where does OpenShift store the default platform ImageStreams (e.g., nodejs, python, java)?",
+ o:["openshift namespace","kube-system namespace","default namespace","openshift-image-registry namespace"],
+ a:0,e:"The <strong>openshift</strong> namespace contains the platform-provided ImageStreams accessible to all users across all namespaces."},
+{t:"imagestream",d:"medium",
+ q:"What is the 'lookupPolicy.local: true' field on an ImageStream used for?",
+ o:["Allows pods to reference the ImageStream name directly without a full registry path","Makes the ImageStream cluster-scoped","Enables scheduled import","Restricts the ImageStream to one namespace"],
+ a:0,e:"<strong>lookupPolicy.local: true</strong> enables the image lookup mechanism, so pods referencing an image by its short IST name (e.g., myapp:latest) can be resolved to the correct internal registry URL automatically."},
+{t:"imagestream",d:"hard",
+ q:"How do you reference an ImageStream tag in a Kubernetes-native Deployment (not DeploymentConfig) to get the image resolved?",
+ o:["Enable lookupPolicy.local:true on the ImageStream, then use the short IS name in the Deployment image field","Use oc set triggers on the Deployment","Kubernetes Deployments cannot use ImageStreams","Use an admission webhook"],
+ a:0,e:"With <strong>lookupPolicy.local:true</strong>, the OCP admission controller rewrites the image name to the full registry digest URL at deploy time, enabling native Kubernetes Deployments to benefit from ImageStream tracking."},
+{t:"imagestream",d:"scenario",
+ q:"Scenario: A user reports that 'oc get is' shows the ImageStream but no tags are listed. The upstream image exists. What command helps diagnose?",
+ o:["oc describe is <name> to check import status and error conditions","oc logs is/<name>","oc get imagestream -o wide","oc status -n <namespace>"],
+ a:0,e:"<code>oc describe is</code> shows the import status for each tag including error messages, last import time, and the referenced image digest. This is the key diagnostic command for ImageStream issues."},
+{t:"imagestream",d:"medium",
+ q:"Which ImageStream field controls how many previous image revisions are retained?",
+ o:["spec.lookupPolicy.local is not it; the field is spec.tags[].importPolicy — but retention is controlled by the image pruner, not the ImageStream itself","spec.revisionHistoryLimit","spec.retainImages","spec.history.limit"],
+ a:0,e:"ImageStream tag history is pruned by the <strong>image pruner</strong> (oc adm prune images), not by a field on the ImageStream itself. The pruner considers an image 'unreferenced' if nothing points to the older revision."},
+{t:"imagestream",d:"easy",
+ q:"Which command shows all tags and their image digest references within an ImageStream?",
+ o:["oc get istag -n <namespace>","oc describe imagestream","oc get images","oc get is -o wide"],
+ a:0,e:"<code>oc get istag</code> lists all ImageStreamTags in a namespace with their associated image digest, age, and ImageStream. You can also use <code>oc describe is &lt;name&gt;</code> for detailed tag history."},
+{t:"imagestream",d:"scenario",
+ q:"Scenario: A pipeline pushes an image to the internal registry but the ImageStream tag is not updated. Builds are using stale images. What is missing?",
+ o:["The pipeline should push to the image-registry service and use 'oc tag' or the registry push updates the IS automatically only if the tag matches","A CronJob to refresh ImageStreams","The ImageStream scheduled import flag","A webhook on the registry"],
+ a:0,e:"When pushing directly to the internal registry using the proper image path matching an ImageStreamTag, the registry <strong>automatically updates</strong> the IST. If using a different path, <code>oc tag</code> must be run explicitly after push."},
+{t:"imagestream",d:"hard",
+ q:"An ImageStream shows tag 'latest' pointing to a sha256 digest. You push a new image to override latest, but 'oc get istag' still shows the old digest for 5+ minutes. Why?",
+ o:["The registry notifies the ImageStream controller asynchronously — there may be a short delay or the controller may need to be checked for errors","The tag is immutable","The push failed silently","The node's container runtime has a cache"],
+ a:0,e:"The registry sends a notification to the ImageStream controller which then updates the IST. A delay can occur if the controller is backlogged. Check <code>oc logs -n openshift-image-registry deployment/cluster-image-registry-operator</code> for errors."},
+
+// ─────────────────────────────────────────────────────────────
+// BUILDS (20)
+// ─────────────────────────────────────────────────────────────
+{t:"builds",d:"easy",
+ q:"Which OCP build strategy produces an image from source code using a builder image, without needing a Dockerfile?",
+ o:["Source-to-Image (S2I)","Docker build","Custom build","Binary build"],
+ a:0,e:"<strong>S2I (Source-to-Image)</strong> uses a specially crafted builder image that knows how to compile and assemble source code into a runnable container image without requiring a Dockerfile."},
+{t:"builds",d:"easy",
+ q:"Which OCP build strategy requires a Dockerfile to be present in the source repository?",
+ o:["Docker build strategy","S2I strategy","Custom strategy","JenkinsPipeline strategy"],
+ a:0,e:"The <strong>Docker build strategy</strong> reads a Dockerfile from the repo root (or a specified path) and uses Buildah to build the image — equivalent to running 'docker build' but daemonless."},
+{t:"builds",d:"easy",
+ q:"Which tool does OCP's Docker build strategy use internally instead of a Docker daemon?",
+ o:["Buildah","Kaniko","Podman","img"],
+ a:0,e:"OCP uses <strong>Buildah</strong> for Docker-strategy builds. It builds OCI-compliant images without a privileged Docker daemon, improving security in multi-tenant clusters."},
+{t:"builds",d:"medium",
+ q:"A build is stuck in 'Pending' state. What is the most likely cause?",
+ o:["No available build pod due to resource quota, node affinity, or SCC restrictions","The Git repo is unreachable","The Dockerfile has a syntax error","The ImageStream tag doesn't exist"],
+ a:0,e:"A Pending build usually means the build pod cannot be scheduled. Check: (1) resource quotas, (2) node selectors/taints, (3) SCC — the builder SA may not have the right SCC to run."},
+{t:"builds",d:"medium",
+ q:"What does a 'Binary' build strategy allow that S2I and Docker strategies do not?",
+ o:["Uploading local files/binaries directly to the build pod instead of cloning from Git","Building without a base image","Running builds without a BuildConfig","Multi-stage Dockerfile support"],
+ a:0,e:"<strong>Binary builds</strong> stream local content (e.g., a pre-compiled JAR or a local directory) directly into the build pod. This avoids the need for a Git repo and is useful for CI systems that already have build artifacts."},
+{t:"builds",d:"medium",
+ q:"Which BuildConfig trigger automatically starts a new build when the source ImageStream tag changes?",
+ o:["imageChange trigger","webhook trigger","config trigger","schedule trigger"],
+ a:0,e:"The <strong>imageChange trigger</strong> watches an ImageStreamTag. When the IST is updated (new image pushed), the BuildConfig automatically starts a new Build to rebuild the application using the new base image."},
+{t:"builds",d:"medium",
+ q:"How do you inject sensitive credentials (e.g., Maven repo password) into a build without embedding them in the final image?",
+ o:["Use build secrets via spec.source.secrets","Set environment variables in the Dockerfile","Use a ConfigMap mounted as a volume in the build","Store in the Git repo"],
+ a:0,e:"<strong>Build secrets</strong> (spec.source.secrets) mount Secret data into the build container at a specified path during the build. They are NOT included in the final image layer — the secrets are only visible during the build process."},
+{t:"builds",d:"hard",
+ q:"A build succeeds but the resulting image is not pushed to the ImageStream. spec.output.to is set to ImageStreamTag. What should you check?",
+ o:["Check if the builder SA has system:image-pusher role and the IST namespace matches","Check Dockerfile syntax","Verify node disk space","Check the Git webhook"],
+ a:0,e:"The <strong>builder</strong> service account needs <code>system:image-pusher</code> in the output namespace. Also verify the ImageStream exists and the namespace in spec.output.to matches where the IS lives."},
+{t:"builds",d:"hard",
+ q:"What is a 'post-commit hook' in a BuildConfig used for?",
+ o:["Running a command or script inside the built image before it is pushed, typically for tests","Triggering a deployment after the build","Sending a webhook notification","Pruning old builds"],
+ a:0,e:"The <strong>postCommit</strong> hook executes a command inside a temporary container based on the built image <em>before</em> it's pushed. It's commonly used to run unit tests or security scans as a gate."},
+{t:"builds",d:"hard",
+ q:"How do you push a built image to an external registry (e.g., Quay.io) instead of the internal registry?",
+ o:["Set spec.output.to.kind: DockerImage with the full Quay.io URL and reference a push secret","Set spec.output.external: true","Use a post-commit hook to push","Set the route on the build"],
+ a:0,e:"Use <strong>spec.output.to.kind: DockerImage</strong> with the full registry path (e.g., quay.io/org/app:tag) and set <strong>spec.output.pushSecret</strong> to a Secret containing the registry credentials."},
+{t:"builds",d:"scenario",
+ q:"Scenario: A developer commits a broken Dockerfile (syntax error). The build starts and fails. How can you quickly re-run the build after fixing the code without creating a new BuildConfig?",
+ o:["oc start-build <buildconfig-name> to manually trigger a new Build","oc restart build","oc rollout retry bc/<name>","Delete and recreate the BuildConfig"],
+ a:0,e:"<code>oc start-build &lt;bc-name&gt;</code> creates a new Build object from the existing BuildConfig. You can also use <code>oc start-build &lt;bc-name&gt; --from-dir=.</code> for a binary build from a local directory."},
+{t:"builds",d:"scenario",
+ q:"Scenario: Builds are consistently failing with 'error: build error: Post https://image-registry...: dial tcp: connection refused'. What is wrong?",
+ o:["The internal image registry is not running or not reachable — check registry pods","The Git credentials are wrong","The Dockerfile has an error","The build quota is exceeded"],
+ a:0,e:"This error means the build pod cannot reach the internal registry to push the result. Check <code>oc get pods -n openshift-image-registry</code> and <code>oc get co image-registry</code> to diagnose the registry health."},
+{t:"builds",d:"scenario",
+ q:"Scenario: You want to reuse an existing successful build's output. Which command promotes the last successful build's image to a 'stable' tag?",
+ o:["oc tag <namespace>/app:latest <namespace>/app:stable","oc promote build/<name> --to=stable","oc copy image app:latest app:stable","oc rollout tag app stable"],
+ a:0,e:"<code>oc tag</code> creates or updates an ImageStreamTag to point to the same image digest as another tag. This is the standard image promotion pattern in OCP."},
+{t:"builds",d:"easy",
+ q:"Which command cancels a running build?",
+ o:["oc cancel-build <build-name>","oc delete build <build-name>","oc stop-build <build-name>","oc rollout cancel build/<name>"],
+ a:0,e:"<code>oc cancel-build &lt;build-name&gt;</code> gracefully stops a running or pending build. You can also cancel multiple builds using <code>oc cancel-build bc/&lt;name&gt; --state=running</code>."},
+{t:"builds",d:"medium",
+ q:"What does the 'runPolicy: SerialLatestOnly' setting on a BuildConfig do?",
+ o:["Cancels queued builds and only runs the most recently triggered one, ensuring the latest code is always built","Runs all builds sequentially","Runs builds in parallel","Prevents new builds while one is running"],
+ a:0,e:"<strong>SerialLatestOnly</strong> cancels any queued (not yet started) builds when a new trigger fires, ensuring that only the latest build runs. It avoids a backlog of stale builds piling up."},
+{t:"builds",d:"medium",
+ q:"How do you set an environment variable in a BuildConfig that is available during the build process?",
+ o:["spec.strategy.sourceStrategy.env (for S2I) or spec.strategy.dockerStrategy.env (for Docker)","spec.env at the root level","Add to the Dockerfile as ARG","spec.source.env"],
+ a:0,e:"Environment variables for builds are set under <strong>spec.strategy.sourceStrategy.env</strong> (S2I) or <strong>spec.strategy.dockerStrategy.env</strong> (Docker). These are available inside the build container during the build."},
+{t:"builds",d:"hard",
+ q:"A build using S2I is producing an image that is missing required files. The assemble script runs successfully. What should you investigate?",
+ o:["Check if the .s2iignore file is excluding needed files, or if the builder image's assemble script is correct","Check the Dockerfile","Verify cluster DNS","Check ImageStream tags"],
+ a:0,e:"The <strong>.s2iignore</strong> file (like .gitignore but for S2I) can exclude files from being injected into the build. Also verify the builder image's <strong>assemble</strong> script is correctly placing files in the runtime directory."},
+{t:"builds",d:"scenario",
+ q:"Scenario: Builds work fine for other teams but fail in one team's namespace with 'error: build error: failed to pull builder image: unauthorized'. What is the likely cause specific to that namespace?",
+ o:["The namespace is missing the pull secret for the builder image (e.g., registry.redhat.io pull secret not linked to the default SA)","The cluster is on the wrong version","The node is out of disk","The BuildConfig is misconfigured"],
+ a:0,e:"Each namespace needs the pull secret linked to the <strong>builder</strong> and <strong>default</strong> service accounts. Run: <code>oc secrets link builder &lt;pull-secret-name&gt; --for=pull</code> in the affected namespace."},
+{t:"builds",d:"easy",
+ q:"Which resource type stores the history of all builds triggered by a BuildConfig?",
+ o:["Build objects (each build run creates a new Build CR)","BuildHistory","BuildLog","BuildRecord"],
+ a:0,e:"Each build run creates a new <strong>Build</strong> object (child of the BuildConfig). You can view all builds with <code>oc get builds -n &lt;namespace&gt;</code> and see logs with <code>oc logs build/&lt;name&gt;</code>."},
+{t:"builds",d:"hard",
+ q:"What is the maximum build timeout in OCP and how is it configured?",
+ o:["Default is 1 hour per build; configured via spec.completionDeadlineSeconds on the BuildConfig","10 minutes, set by the cluster admin only","Unlimited, no timeout exists","30 minutes, not configurable"],
+ a:0,e:"<strong>spec.completionDeadlineSeconds</strong> sets the build timeout (default: 3600 seconds / 1 hour). If a build exceeds this duration, it is automatically failed and the build pod is terminated."},
+
+// ─────────────────────────────────────────────────────────────
+// SHIPWRIGHT (20)
+// ─────────────────────────────────────────────────────────────
+{t:"shipwright",d:"easy",
+ q:"What is Shipwright in the context of OpenShift?",
+ o:["A Kubernetes-native framework for building container images using pluggable build strategies","A Helm chart management tool","A replacement for Argo CD","A monitoring solution for builds"],
+ a:0,e:"<strong>Shipwright</strong> (build.shipwright.io) is a framework that abstracts container image building. It supports pluggable build strategies (Buildah, S2I, Buildpacks, ko) via Build and BuildRun CRDs."},
+{t:"shipwright",d:"easy",
+ q:"Which two primary CRDs does Shipwright introduce?",
+ o:["Build and BuildRun","BuildConfig and Build","Pipeline and PipelineRun","Task and TaskRun"],
+ a:0,e:"<strong>Build</strong> defines the image building specification (strategy, source, output). <strong>BuildRun</strong> is the execution instance of a Build — analogous to Tekton's Task/TaskRun pattern."},
+{t:"shipwright",d:"easy",
+ q:"What is a ClusterBuildStrategy in Shipwright?",
+ o:["A cluster-scoped reusable build strategy (e.g., buildah, s2i) available to all namespaces","A namespace-scoped build configuration","A Tekton Task for building images","A Helm template for builds"],
+ a:0,e:"<strong>ClusterBuildStrategy</strong> defines how images are built (the build tool and steps) at the cluster scope. Teams reference it in their Build CRs without needing to define the strategy themselves."},
+{t:"shipwright",d:"medium",
+ q:"How do you trigger a Shipwright build?",
+ o:["Create a BuildRun object referencing the Build","Run 'shipwright start build'","Create a PipelineRun referencing the Build","Apply a BuildConfig trigger"],
+ a:0,e:"A <strong>BuildRun</strong> is the trigger mechanism. Creating a BuildRun (manually or from a Tekton pipeline) causes Shipwright to execute the referenced Build using the specified strategy."},
+{t:"shipwright",d:"medium",
+ q:"Which built-in Shipwright build strategy uses Buildah to build OCI images from a Dockerfile?",
+ o:["buildah","source-to-image","kaniko","buildpacks-v3"],
+ a:0,e:"The <strong>buildah</strong> ClusterBuildStrategy uses Buildah to build images from a Dockerfile. It is daemonless, rootless-capable, and is the recommended strategy for Dockerfile-based builds in OCP."},
+{t:"shipwright",d:"medium",
+ q:"A BuildRun is stuck in 'Running' for a long time. What is the first step to diagnose?",
+ o:["oc describe buildrun <name> to check conditions and events, then check the build pod logs","oc delete the BuildRun and retry","Check the ClusterBuildStrategy","Check node memory"],
+ a:0,e:"<code>oc describe buildrun &lt;name&gt;</code> shows conditions and the associated pod name. Then inspect the build pod logs: <code>oc logs &lt;build-pod&gt; -c step-build</code> for the actual build output."},
+{t:"shipwright",d:"hard",
+ q:"How does Shipwright handle image push credentials?",
+ o:["A Secret is referenced in Build.spec.output.pushSecret or via a ServiceAccount with linked pull/push secrets","Credentials are hardcoded in the BuildRun","Environment variables are used","Only internal registry is supported"],
+ a:0,e:"Shipwright uses <strong>spec.output.pushSecret</strong> on the Build CR pointing to a docker-config Secret with registry credentials. Alternatively, the build's ServiceAccount can have secrets linked for push access."},
+{t:"shipwright",d:"hard",
+ q:"What is the difference between a Build and a ClusterBuild in Shipwright?",
+ o:["Build is namespace-scoped; ClusterBuild does not exist — there are Build (ns-scoped) and ClusterBuildStrategy (cluster-scoped)","ClusterBuild applies to all namespaces automatically","They are the same","ClusterBuild is for CI/CD only"],
+ a:0,e:"Shipwright has <strong>Build</strong> (namespace-scoped, defines a specific image to build) and <strong>ClusterBuildStrategy</strong> (cluster-scoped, defines how to build). There is no 'ClusterBuild' resource."},
+{t:"shipwright",d:"scenario",
+ q:"Scenario: A BuildRun fails with 'error pushing image: unauthorized'. The Build uses the internal registry. What should you check?",
+ o:["Verify the ServiceAccount used by the BuildRun has system:image-pusher role and correct push secrets linked","Check the ClusterBuildStrategy definition","Verify node network","Check Shipwright operator version"],
+ a:0,e:"The BuildRun's ServiceAccount must have the <strong>system:image-pusher</strong> role and the correct pull/push secret linked. Run: <code>oc secrets link &lt;sa&gt; &lt;registry-secret&gt; --for=pull,mount</code>."},
+{t:"shipwright",d:"scenario",
+ q:"Scenario: You want to integrate Shipwright builds into a Tekton pipeline. How is this typically accomplished?",
+ o:["Use a Tekton Task that creates a BuildRun object and waits for it to complete","Tekton and Shipwright cannot be integrated","Use a Shipwright trigger that calls Tekton","Use a CronJob to poll build status"],
+ a:0,e:"A <strong>Tekton Task</strong> can use <code>kubectl</code> or <code>oc</code> to create a BuildRun and then poll its status. Red Hat also provides a community Task in Tekton Hub specifically for Shipwright integration."},
+{t:"shipwright",d:"easy",
+ q:"Which Shipwright build strategy supports Cloud Native Buildpacks (CNB)?",
+ o:["buildpacks-v3","buildah","source-to-image","paketo"],
+ a:0,e:"The <strong>buildpacks-v3</strong> ClusterBuildStrategy uses the Cloud Native Buildpacks (CNB) spec to automatically detect the language/framework and build an optimized image without a Dockerfile."},
+{t:"shipwright",d:"medium",
+ q:"Where is the Shipwright operator installed in OCP?",
+ o:["openshift-builds namespace (via the OpenShift Builds Operator)","openshift-shipwright namespace","shipwright-system namespace","kube-system namespace"],
+ a:0,e:"In OCP 4.x, Shipwright is delivered via the <strong>OpenShift Builds Operator</strong> which installs into the <strong>openshift-builds</strong> namespace and provisions the Shipwright controller and default ClusterBuildStrategies."},
+{t:"shipwright",d:"medium",
+ q:"What field in a Shipwright Build CR specifies the source Git repository?",
+ o:["spec.source.git.url","spec.git.repository","spec.input.source.url","spec.repo.url"],
+ a:0,e:"<strong>spec.source.git.url</strong> in the Build CR specifies the Git repository. You can also specify <code>spec.source.git.revision</code> for a branch, tag, or commit SHA."},
+{t:"shipwright",d:"hard",
+ q:"How do you parameterize a Shipwright Build so different teams can customize build arguments?",
+ o:["Use spec.paramValues in the Build CR to pass parameters defined in the ClusterBuildStrategy","Use environment variables on the BuildRun pod","Define ConfigMaps in the namespace","Use Helm values"],
+ a:0,e:"<strong>spec.paramValues</strong> on the Build (or overridden in the BuildRun) passes named parameters to the ClusterBuildStrategy. The strategy defines the params it accepts, enabling reusable strategies with customizable behavior."},
+{t:"shipwright",d:"scenario",
+ q:"Scenario: A team wants automatic builds whenever code is pushed to GitHub. Shipwright itself has no built-in webhook. What is the recommended approach in OCP?",
+ o:["Use Tekton Triggers (EventListener + TriggerTemplate) to create a BuildRun on webhook events","Use a BuildConfig webhook instead","Configure GitHub Actions to push images directly","Use a CronJob to poll GitHub"],
+ a:0,e:"<strong>Tekton Triggers</strong> provides an EventListener that receives GitHub webhooks and a TriggerTemplate that creates a BuildRun (or a full Pipeline including a BuildRun step) in response. This is the standard integration pattern."},
+{t:"shipwright",d:"easy",
+ q:"What happens to a BuildRun after it completes successfully?",
+ o:["The BuildRun object remains with Succeeded status; the build pod is terminated","The BuildRun is auto-deleted","The BuildRun restarts for the next build","The BuildRun is archived to an S3 bucket"],
+ a:0,e:"A completed <strong>BuildRun</strong> object persists with <code>Succeeded: True</code> status for audit purposes. The build pod is terminated after completion. BuildRuns are not auto-deleted unless pruning is configured."},
+{t:"shipwright",d:"medium",
+ q:"Which Shipwright feature allows you to specify a retention policy for completed BuildRuns?",
+ o:["spec.retention in the Build CR (e.g., ttlAfterSucceeded, failedLimit, succeededLimit)","ClusterBuildStrategy retention field","BuildRun TTL annotation","No retention policy exists"],
+ a:0,e:"<strong>spec.retention</strong> on a Build CR lets you configure TTL-based pruning (e.g., delete succeeded BuildRuns after N seconds) and count-based limits to avoid cluttering the namespace with old BuildRuns."},
+{t:"shipwright",d:"hard",
+ q:"A Shipwright build using the 'buildah' strategy fails with 'error creating build container: Error initializing source docker://...: unauthorized'. The source image is in a private registry. What is missing?",
+ o:["A pull secret for the source registry must be referenced in Build.spec.source.credentials or linked to the build SA","The ClusterBuildStrategy must be modified","The node needs internet access","Buildah needs to be reinstalled"],
+ a:0,e:"For private source images, set <strong>spec.source.credentials.name</strong> to a Secret containing pull credentials for the source registry, or link the secret to the build's ServiceAccount with <code>oc secrets link &lt;sa&gt; &lt;secret&gt; --for=pull</code>."},
+{t:"shipwright",d:"scenario",
+ q:"Scenario: You need to build images in a disconnected (air-gapped) OCP cluster using Shipwright. The buildah strategy image is in a mirrored registry. What configuration is needed?",
+ o:["Update the ClusterBuildStrategy to use the mirrored buildah image URL, and ensure all base images are mirrored in the local registry","Disable Shipwright and use Tekton","Configure internet proxy","No changes needed — buildah works offline automatically"],
+ a:0,e:"In a disconnected cluster, update the <strong>ClusterBuildStrategy</strong> to reference the mirrored Buildah container image, set up ImageDigestMirrorSet for base images, and ensure all FROM images in the Dockerfile are available in the local registry."},
+{t:"shipwright",d:"medium",
+ q:"What is the purpose of the 'output.image' field in a Shipwright Build CR?",
+ o:["Specifies the destination image reference (registry/repo:tag) where the built image will be pushed","Specifies the base image for the build","Specifies the builder container image","Specifies the ImageStream to update"],
+ a:0,e:"<strong>spec.output.image</strong> defines the fully qualified destination image reference. After a successful build, Shipwright pushes the built image to this registry/repository:tag location."},
+
+// ─────────────────────────────────────────────────────────────
+// PIPELINES / TEKTON (20)
+// ─────────────────────────────────────────────────────────────
+{t:"pipelines",d:"easy",
+ q:"What is the smallest unit of work in Tekton?",
+ o:["Step","Task","Pipeline","StepAction"],
+ a:0,e:"A <strong>Step</strong> is the most granular unit — it maps to a single container running a specific command or script within a Task pod. Steps run sequentially within the same pod."},
+{t:"pipelines",d:"easy",
+ q:"What Tekton resource represents the execution instance of a Pipeline?",
+ o:["PipelineRun","Pipeline","TaskRun","TriggerTemplate"],
+ a:0,e:"A <strong>PipelineRun</strong> is the running instance of a Pipeline. It creates TaskRuns for each Task in the Pipeline and tracks overall completion status."},
+{t:"pipelines",d:"easy",
+ q:"Which namespace does the OpenShift Pipelines Operator install its core components into?",
+ o:["openshift-pipelines","openshift-tekton","tekton-system","openshift-operators"],
+ a:0,e:"The OpenShift Pipelines Operator installs all Tekton controllers, webhooks, and supporting components into the <strong>openshift-pipelines</strong> namespace."},
+{t:"pipelines",d:"medium",
+ q:"A PipelineRun is stuck in Pending. The Tasks exist. What should you check first?",
+ o:["Check if the Workspace PVC is bound and if the pipeline SA has required permissions","Check the Git credentials","Check cluster DNS","Verify the Tekton CLI version"],
+ a:0,e:"A Pending PipelineRun is almost always caused by: (1) an unbound Workspace PVC, (2) missing RBAC for the pipeline SA, or (3) resource quota exceeded. Check <code>oc describe pipelinerun &lt;name&gt;</code> for events."},
+{t:"pipelines",d:"medium",
+ q:"How do Tekton Workspaces differ from Params?",
+ o:["Workspaces provide shared filesystem volumes between Tasks; Params pass configuration values","Workspaces are for secrets; Params are for files","They are interchangeable","Workspaces are for inputs; Params are for outputs"],
+ a:0,e:"<strong>Workspaces</strong> mount storage volumes (PVC, ConfigMap, Secret, emptyDir) into Task pods for sharing files between Tasks. <strong>Params</strong> pass string/array configuration values that don't need filesystem sharing."},
+{t:"pipelines",d:"medium",
+ q:"What is the role of an EventListener in OpenShift Pipelines (Tekton Triggers)?",
+ o:["Receives external events (webhooks) and routes them to TriggerBindings/TriggerTemplates","Stores pipeline run history","Monitors PipelineRun status","Acts as a proxy for Git repos"],
+ a:0,e:"An <strong>EventListener</strong> is a service that listens for incoming HTTP webhook events. It processes the event using TriggerBindings (to extract data) and TriggerTemplates (to create PipelineRuns or TaskRuns)."},
+{t:"pipelines",d:"medium",
+ q:"A Tekton step is failing with 'Error: OCI runtime exec failed: exec failed: ... permission denied'. What is the most likely cause?",
+ o:["The container image's entrypoint or script lacks execute permissions, or the SCC restricts the command","The Task YAML has a typo","The cluster has no internet access","The PVC is full"],
+ a:0,e:"This is usually a file permission issue in the image (missing +x on a script) or an SCC issue preventing the process from running as the required user. Check the step image and the pod's SCC assignment."},
+{t:"pipelines",d:"hard",
+ q:"How do you pass the output of one Task as the input to the next Task in a Pipeline?",
+ o:["Use Task Results: the first Task writes to $(results.<name>.path) and the second references it as $(tasks.<taskname>.results.<name>)","Use a shared PVC Workspace","Use environment variables","Tekton does not support this — use a single Task"],
+ a:0,e:"<strong>Task Results</strong> are string values written to a file in /tekton/results/. A downstream Task can reference them using the expression <code>$(tasks.&lt;upstream-task-name&gt;.results.&lt;result-name&gt;)</code> in the Pipeline spec."},
+{t:"pipelines",d:"hard",
+ q:"What is the 'finally' block in a Tekton Pipeline used for?",
+ o:["Tasks in 'finally' run after all pipeline tasks complete (or fail), enabling cleanup operations regardless of pipeline outcome","Tasks that must run first","Tasks that only run on failure","Tasks that run in parallel"],
+ a:0,e:"<strong>finally</strong> tasks run unconditionally after all pipeline tasks complete, whether the pipeline succeeded or failed. They are ideal for cleanup, notifications, or releasing resources."},
+{t:"pipelines",d:"hard",
+ q:"A PipelineRun keeps getting 'TaskRun exceeded quota' errors. What is the correct fix?",
+ o:["Increase the ResourceQuota in the pipeline namespace or use a pipeline SA with appropriate quota","Delete completed TaskRuns to free quota","Reduce the number of steps","Use a ClusterTask instead"],
+ a:0,e:"Tekton creates pods for each TaskRun. If the namespace ResourceQuota limits pod count or CPU/memory, PipelineRuns will fail. Increase the quota or switch to a dedicated pipeline namespace with higher limits."},
+{t:"pipelines",d:"scenario",
+ q:"Scenario: A pipeline that pushes to Quay.io is failing with '401 Unauthorized' only in the push step. The image pull in earlier steps works fine. What is wrong?",
+ o:["The push secret is not referenced in the pipeline SA or not mounted in the push Task's step","The cluster has no internet access","The Quay.io repository is private","The Tekton version doesn't support Quay.io"],
+ a:0,e:"Push credentials must be accessible to the build/push Task. Link the Quay.io push secret to the pipeline ServiceAccount: <code>oc secrets link pipeline &lt;quay-secret&gt; --for=pull,mount</code>."},
+{t:"pipelines",d:"scenario",
+ q:"Scenario: A webhook from GitHub is not triggering the EventListener. The pod is running. What should you check?",
+ o:["Verify the GitHub webhook URL points to the EventListener Route, the secret matches, and check EventListener pod logs","Check node CPU","Verify the Pipeline has no errors","Check if the PVC is bound"],
+ a:0,e:"Checklist: (1) GitHub webhook URL matches the EventListener Route. (2) Webhook secret in GitHub matches the interceptor secret. (3) Check EventListener pod logs for incoming requests. (4) Verify the TriggerBinding field names match the event payload."},
+{t:"pipelines",d:"easy",
+ q:"Which Tekton CLI command shows the logs of the most recent PipelineRun?",
+ o:["tkn pipelinerun logs --last -f","tkn pipeline logs","oc logs pipelinerun","kubectl logs pipeline/run"],
+ a:0,e:"<code>tkn pipelinerun logs --last -f</code> streams the logs of the most recent PipelineRun. <code>-f</code> follows the log output in real-time across all TaskRuns."},
+{t:"pipelines",d:"medium",
+ q:"What is a Tekton 'When Expression' (formerly Conditions)?",
+ o:["A guard that controls whether a Task in a Pipeline runs based on evaluated expressions","A way to set environment variables conditionally","A feature for parallel task execution","A retry mechanism for failed tasks"],
+ a:0,e:"<strong>When expressions</strong> evaluate conditions (e.g., a param value or a Task result) before deciding whether to run a Task. If the expression evaluates to false, the Task is skipped without failing the pipeline."},
+{t:"pipelines",d:"medium",
+ q:"How do you configure a Tekton Pipeline to retry a failed Task up to 3 times?",
+ o:["Set 'retries: 3' on the task reference inside the Pipeline spec","Set retries in the PipelineRun","Add a retry loop in the Task steps","Use a finally block with retry logic"],
+ a:0,e:"The <strong>retries</strong> field on the task entry in the Pipeline spec (not the Task itself) specifies how many times Tekton should retry the TaskRun on failure before marking the pipeline as failed."},
+{t:"pipelines",d:"hard",
+ q:"What is the Tekton 'Affinity Assistant' and why might it cause issues with ReadWriteOnce PVCs?",
+ o:["The Affinity Assistant is a pod that co-locates all TaskRuns sharing a PVC on the same node; it can cause scheduling issues if nodes are full or PVC is RWO","It's a Tekton plugin for Jenkins","It controls pipeline RBAC","It manages secret rotation"],
+ a:0,e:"When multiple Tasks share a <strong>ReadWriteOnce PVC</strong> Workspace, Tekton creates an Affinity Assistant pod to pin all TaskRuns to the same node. If that node is full or the assistant pod can't schedule, the PipelineRun gets stuck."},
+{t:"pipelines",d:"scenario",
+ q:"Scenario: A pipeline runs fine with small repos but times out with large ones. The git-clone Task always fails first. What should you adjust?",
+ o:["Increase the stepTimeout or the PipelineRun's timeouts.tasks, and ensure the workspace PVC has enough storage","Add more pipeline replicas","Use a different Git provider","Reduce the repo size"],
+ a:0,e:"Set <strong>timeouts.tasks</strong> and <strong>timeouts.pipeline</strong> on the PipelineRun, and ensure the Workspace PVC has enough storage for large repo checkouts. You may also increase the git-clone Task's resource limits."},
+{t:"pipelines",d:"easy",
+ q:"What is the purpose of a TriggerBinding in Tekton Triggers?",
+ o:["Extracts fields from the incoming webhook event payload and maps them to pipeline parameters","Binds a ServiceAccount to a pipeline","Creates the PipelineRun","Validates the webhook signature"],
+ a:0,e:"A <strong>TriggerBinding</strong> extracts specific fields from the incoming event body (e.g., the Git repo URL, branch, commit SHA from a GitHub push event) and maps them to named parameters used in the TriggerTemplate."},
+{t:"pipelines",d:"medium",
+ q:"Which Tekton resource allows you to define tasks that can be reused across multiple pipelines without duplication, stored at the cluster level?",
+ o:["ClusterTask (deprecated in newer versions; use Tekton Hub resolver)","SharedTask","GlobalTask","PipelineTask"],
+ a:0,e:"<strong>ClusterTask</strong> was the cluster-scoped Task resource. In OCP Pipelines 1.11+, ClusterTasks are deprecated in favor of using the Tekton Hub <strong>resolver</strong> to reference tasks from the Tekton catalog by name and version."},
+{t:"pipelines",d:"scenario",
+ q:"Scenario: A PipelineRun completes but the build artifact is not found in the Workspace. The pipeline has multiple Tasks sharing a PVC. What should you verify?",
+ o:["Verify all Tasks that need the Workspace have it declared and the PVC access mode is RWX (or Affinity Assistant handles RWO correctly)","Verify node storage is available","Check Task retry count","Check the TriggerBinding"],
+ a:0,e:"If Tasks run on different nodes and the PVC is <strong>ReadWriteOnce</strong>, only the node holding the PVC can write/read. Use <strong>ReadWriteMany</strong> storage or rely on the Affinity Assistant to pin all Tasks to the same node."},
+
+// ─────────────────────────────────────────────────────────────
+// JENKINS (20)
+// ─────────────────────────────────────────────────────────────
+{t:"jenkins",d:"easy",
+ q:"How is Jenkins typically deployed on OCP 4.x?",
+ o:["Using the Jenkins template from the Developer Catalog or oc new-app with the Jenkins image","Installing Jenkins manually on a VM","Using a Helm chart from ArtifactHub","Jenkins is built into OCP and auto-starts"],
+ a:0,e:"OCP provides a <strong>Jenkins template</strong> (jenkins-persistent, jenkins-ephemeral) accessible via the Developer Catalog or <code>oc new-app jenkins-persistent</code>, deploying Jenkins as a pod with OpenShift integration plugins pre-installed."},
+{t:"jenkins",d:"easy",
+ q:"What is the OpenShift Sync Plugin for Jenkins used for?",
+ o:["Syncing BuildConfig/Build objects with Jenkins jobs, and dynamically creating Jenkins slave pod templates from ImageStreams","Backing up Jenkins configuration","Syncing Tekton pipelines with Jenkins","Monitoring Jenkins performance"],
+ a:0,e:"The <strong>OpenShift Sync Plugin</strong> watches OCP for Pipeline-strategy BuildConfigs and creates corresponding Jenkins jobs. It also creates Jenkins agent pod templates from ImageStream/ImageStreamTag objects labeled 'role=jenkins-slave'."},
+{t:"jenkins",d:"easy",
+ q:"Which Jenkins plugin provides the 'openshift' DSL steps (e.g., openshift.withCluster()) for use in Jenkinsfiles?",
+ o:["OpenShift Client Plugin (openshift-client)","OpenShift Pipeline Plugin (deprecated)","Kubernetes Plugin","OpenShift Sync Plugin"],
+ a:0,e:"The <strong>OpenShift Client Plugin</strong> provides a Groovy DSL for interacting with OCP from Jenkinsfiles: <code>openshift.withCluster() { openshift.withProject('myapp') { ... } }</code>. It wraps the <code>oc</code> CLI."},
+{t:"jenkins",d:"medium",
+ q:"How do Jenkins agents (build pods) get scheduled on OCP 4.x?",
+ o:["Jenkins uses the Kubernetes Plugin to dynamically create agent pods on OCP for each build and terminate them after","Jenkins uses static VMs","Agents run on the Jenkins master pod","Jenkins uses OpenShift DeploymentConfigs for agents"],
+ a:0,e:"The <strong>Kubernetes Plugin</strong> allows Jenkins to dynamically create a pod on OCP for each build job, run the agent container within it, and terminate the pod when the build completes — enabling elastic, ephemeral build agents."},
+{t:"jenkins",d:"medium",
+ q:"A Jenkins build fails with 'No agent is available'. What should you check?",
+ o:["Check if the Jenkins SA has permission to create pods, check ResourceQuota, and verify the agent pod template image is accessible","Check Jenkins credentials","Check the Jenkinsfile for syntax errors","Verify the Git repo URL"],
+ a:0,e:"Jenkins agents are pods created by the Kubernetes Plugin. Failures mean: (1) Jenkins SA lacks <code>edit</code> or pod creation rights, (2) ResourceQuota is exhausted, (3) the agent image cannot be pulled, or (4) the agent pod template is misconfigured."},
+{t:"jenkins",d:"medium",
+ q:"How does Jenkins authenticate to the OCP API when running inside an OCP pod?",
+ o:["Using the ServiceAccount token auto-mounted at /var/run/secrets/kubernetes.io/serviceaccount/token","Using username/password in a Jenkins credential","Using a kubeconfig file","Using an API key in environment variables"],
+ a:0,e:"Jenkins pods running inside OCP use the <strong>ServiceAccount token</strong> automatically mounted in the pod. The OpenShift Client Plugin reads this token to authenticate API calls to OCP without requiring explicit credentials."},
+{t:"jenkins",d:"hard",
+ q:"What is the recommended approach for storing Jenkins configuration persistently across pod restarts on OCP?",
+ o:["Use the jenkins-persistent template which provisions a PVC for JENKINS_HOME","Use EmptyDir and back up manually","Store config in a ConfigMap","Use an external NFS mount in the Jenkinsfile"],
+ a:0,e:"The <strong>jenkins-persistent</strong> template creates a PVC for <code>JENKINS_HOME</code>, ensuring job configurations, credentials, and build history survive pod restarts. The ephemeral template loses all data on restart."},
+{t:"jenkins",d:"hard",
+ q:"A Jenkins pipeline job is running but OCP reports 'Build not found' for the associated BuildConfig build. What is happening?",
+ o:["The OpenShift Sync Plugin is not correctly syncing BuildConfig and Jenkins job states — check the plugin logs","The build was deleted","Jenkins and OCP are on different networks","The Jenkinsfile has a bug"],
+ a:0,e:"The <strong>OpenShift Sync Plugin</strong> keeps OCP Build objects and Jenkins builds in sync. Sync failures can occur due to RBAC issues (Jenkins SA can't update Build status), plugin version mismatch, or OCP API connectivity problems."},
+{t:"jenkins",d:"scenario",
+ q:"Scenario: A Jenkinsfile uses 'openshift.withCluster()' but fails with 'Unable to connect to the server: dial tcp: ... connect: connection refused'. What is wrong?",
+ o:["The Jenkins pod cannot reach the OCP API server — check network policies, proxy settings, and that the SA token is valid","The Jenkinsfile has a syntax error","Jenkins needs to be restarted","The Git repo is unreachable"],
+ a:0,e:"The OpenShift Client Plugin makes REST calls to the OCP API server. If the Jenkins pod is network-isolated (NetworkPolicy) or behind a proxy that blocks the API endpoint, all openshift DSL calls will fail. Check NetworkPolicies and proxy config."},
+{t:"jenkins",d:"scenario",
+ q:"Scenario: Jenkins slave pods are being created but immediately going into Error state with 'Error: ImagePullBackOff'. What should you do?",
+ o:["Check the agent image reference in the Jenkins pod template and ensure the pull secret is linked to the Jenkins SA","Check the Jenkinsfile","Restart the Jenkins master","Increase node memory"],
+ a:0,e:"The agent pod template specifies a container image. If the image is in a private registry or the internal registry and the Jenkins SA doesn't have a linked pull secret, the pod will fail with ImagePullBackOff. Link the secret: <code>oc secrets link jenkins &lt;secret&gt; --for=pull</code>."},
+{t:"jenkins",d:"easy",
+ q:"Which label on an ImageStream or ImageStreamTag automatically creates a Jenkins agent pod template?",
+ o:["role=jenkins-slave","jenkins-agent: true","jenkins/agent: enable","role=agent"],
+ a:0,e:"The OpenShift Sync Plugin watches for ImageStreams/ISTs labeled <strong>role=jenkins-slave</strong>. It automatically creates a corresponding Jenkins Kubernetes plugin pod template using that image as the agent container."},
+{t:"jenkins",d:"medium",
+ q:"What is the purpose of 'jenkins-ephemeral' vs 'jenkins-persistent' templates?",
+ o:["Ephemeral uses EmptyDir (data lost on restart); Persistent uses a PVC (data survives restarts)","Ephemeral is faster; Persistent is slower","Ephemeral is for production; Persistent for dev","They are identical"],
+ a:0,e:"<strong>jenkins-ephemeral</strong> is for short-lived testing — all Jenkins data is lost when the pod restarts. <strong>jenkins-persistent</strong> uses a PVC for JENKINS_HOME, preserving jobs, credentials, and build history across restarts."},
+{t:"jenkins",d:"hard",
+ q:"How do you configure Jenkins to use a custom CA certificate to trust the OCP API server's self-signed certificate?",
+ o:["Mount the CA cert into the Jenkins pod and set JAVA_OPTS to reference the truststore, or use the openshift-client plugin's built-in CA trust","Add the cert to a Jenkins credential","Disable TLS verification in Jenkins","Use HTTP instead of HTTPS"],
+ a:0,e:"The OCP internal CA cert can be mounted from the <code>kube-root-ca.crt</code> ConfigMap. The OpenShift Client Plugin also has built-in mechanisms to trust the cluster CA automatically when running inside an OCP pod."},
+{t:"jenkins",d:"scenario",
+ q:"Scenario: Jenkins jobs are queued but not starting. The Jenkins master is running fine. What should you check?",
+ o:["Check if agent pods are being created (oc get pods -l jenkins=slave), check RBAC, quotas, and the Kubernetes cloud configuration in Jenkins","Check the Jenkinsfile","Restart Jenkins","Check the BuildConfig"],
+ a:0,e:"Queued jobs that don't start usually mean the Kubernetes plugin can't create agent pods. Check: (1) <code>oc get pods</code> for agent pod events, (2) Jenkins SA RBAC, (3) ResourceQuota, (4) Jenkins → Manage Jenkins → Clouds → Kubernetes configuration."},
+{t:"jenkins",d:"medium",
+ q:"What does the 'Pipeline Build Strategy' in an OCP BuildConfig do when used with Jenkins?",
+ o:["It tells OCP to run the Jenkinsfile as a Jenkins Pipeline job, synced via the OpenShift Sync Plugin","It builds a container image using Jenkins","It deploys Jenkins automatically","It creates Tekton pipelines"],
+ a:0,e:"A <strong>Pipeline BuildConfig</strong> with a Jenkinsfile is picked up by the OpenShift Sync Plugin which creates a corresponding Jenkins pipeline job. The build history is synced back to OCP as Build objects."},
+{t:"jenkins",d:"hard",
+ q:"In OCP 4.19, what is the recommended alternative to Jenkins Pipeline Build Strategy for new CI/CD pipelines?",
+ o:["OpenShift Pipelines (Tekton)","GitHub Actions","CircleCI","OpenShift GitOps (Argo CD)"],
+ a:0,e:"Red Hat recommends <strong>OpenShift Pipelines (Tekton)</strong> for new CI/CD workflows in OCP 4.x. The Jenkins Pipeline Build Strategy is in maintenance mode and not recommended for new projects."},
+{t:"jenkins",d:"medium",
+ q:"How do you give Jenkins access to manage resources in multiple OCP namespaces?",
+ o:["Grant the Jenkins SA the 'edit' or appropriate role in each target namespace","Use a single cluster-admin SA","Configure Jenkins to use multiple kubeconfigs","Use network policies to allow cross-namespace access"],
+ a:0,e:"Run <code>oc policy add-role-to-user edit system:serviceaccount:&lt;jenkins-ns&gt;:jenkins -n &lt;target-ns&gt;</code> for each namespace Jenkins needs to manage. The Jenkins SA needs appropriate RBAC in every target namespace."},
+{t:"jenkins",d:"scenario",
+ q:"Scenario: A Jenkins pipeline is supposed to trigger an OCP S2I build via 'openshift.startBuild()' but the build never starts. The SA has edit rights. What else could be missing?",
+ o:["The SA needs 'system:build-strategy-source' or 'system:build-strategy-docker' SCC to create builds","The SA needs cluster-admin","Jenkins must be restarted","The Git credentials must be embedded in the Jenkinsfile"],
+ a:0,e:"Creating builds requires the SA to have the <strong>build strategy SCC</strong> (system:build-strategy-source for S2I, system:build-strategy-docker for Docker). Without it, OCP rejects the build creation request even if the SA has 'edit' role."},
+{t:"jenkins",d:"easy",
+ q:"Which command deploys a Jenkins instance with persistent storage on OCP from the command line?",
+ o:["oc new-app jenkins-persistent","oc create jenkins --persistent","oc install jenkins","kubectl apply -f jenkins.yaml"],
+ a:0,e:"<code>oc new-app jenkins-persistent</code> instantiates the jenkins-persistent template from the openshift namespace, creating a Jenkins DeploymentConfig with a PVC for JENKINS_HOME."},
+{t:"jenkins",d:"medium",
+ q:"What is the function of the 'openshift-login' plugin in the Jenkins image provided by Red Hat?",
+ o:["Allows Jenkins users to log in with their OpenShift OAuth credentials via SSO","Provides oc CLI access in pipelines","Syncs Jenkins users to LDAP","Manages Jenkins credentials"],
+ a:0,e:"The <strong>openshift-login</strong> plugin integrates Jenkins authentication with OpenShift OAuth. Users log in to Jenkins using their OCP credentials, and their OCP RBAC roles determine their Jenkins access level."},
+
+// ─────────────────────────────────────────────────────────────
+// GITOPS / ARGO CD (20)
+// ─────────────────────────────────────────────────────────────
+{t:"gitops",d:"easy",
+ q:"OpenShift GitOps is based on which upstream project?",
+ o:["Argo CD","Flux CD","Jenkins X","Spinnaker"],
+ a:0,e:"OpenShift GitOps is Red Hat's certified, supported distribution of <strong>Argo CD</strong>, packaged as an OCP Operator and pre-integrated with OpenShift OAuth and RBAC."},
+{t:"gitops",d:"easy",
+ q:"What is the default namespace where the cluster-scoped Argo CD instance is installed by the GitOps Operator?",
+ o:["openshift-gitops","argocd","openshift-operators","gitops-system"],
+ a:0,e:"The GitOps Operator creates the default cluster-scoped Argo CD instance in the <strong>openshift-gitops</strong> namespace with additional permissions to manage cluster-scoped resources."},
+{t:"gitops",d:"easy",
+ q:"In Argo CD, what does 'OutOfSync' mean for an Application?",
+ o:["The live cluster state differs from the desired state defined in the Git repository","The application has crashed","Git is unreachable","The Argo CD server is restarting"],
+ a:0,e:"<strong>OutOfSync</strong> means the resources on the cluster do not match what is defined in the Git repo. This could be due to manual changes on the cluster, or new commits in Git that haven't been synced yet."},
+{t:"gitops",d:"medium",
+ q:"What is the difference between 'auto-sync' and 'self-heal' in Argo CD?",
+ o:["Auto-sync applies Git changes to the cluster automatically; Self-heal reverts manual changes made directly on the cluster back to the Git state","They are the same","Auto-sync is for production; self-heal is for dev","Self-heal triggers a new Git commit"],
+ a:0,e:"<strong>Auto-sync</strong> automatically applies changes from Git to the cluster when new commits are detected. <strong>Self-heal</strong> automatically reverts changes made directly on the cluster (drift) back to the Git-defined state."},
+{t:"gitops",d:"medium",
+ q:"An Argo CD Application shows 'Degraded' health. What does this typically indicate?",
+ o:["One or more managed resources have degraded health (e.g., a Deployment with unavailable replicas, a Pod in CrashLoopBackOff)","The Git repo is offline","Argo CD itself is failing","The sync is still in progress"],
+ a:0,e:"<strong>Degraded</strong> health means that Argo CD's health checks on the managed resources have detected an unhealthy state — commonly a Deployment with 0/N available replicas or a Pod in a failure state."},
+{t:"gitops",d:"medium",
+ q:"How do you grant an Argo CD instance in namespace 'team-a' the ability to deploy resources in namespace 'team-a-app'?",
+ o:["Label the target namespace with 'argocd.argoproj.io/managed-by: team-a'","Grant the Argo CD SA cluster-admin","Add the namespace to the cluster Argo CD instance","Create a ClusterRoleBinding for Argo CD"],
+ a:0,e:"The label <strong>argocd.argoproj.io/managed-by: &lt;argocd-namespace&gt;</strong> on the target namespace tells the GitOps Operator to create the necessary RBAC for that Argo CD instance to manage resources in the labeled namespace."},
+{t:"gitops",d:"hard",
+ q:"An Argo CD Application sync fails with 'ComparisonError: failed to load initial state of resource'. What is the most likely cause?",
+ o:["The Argo CD app-controller cannot access the target namespace/cluster due to RBAC or network issues","The Git repo has a syntax error","The resource already exists in another app","The Argo CD version is too old"],
+ a:0,e:"This error means the Argo CD application controller cannot list or get existing resources in the target namespace. Check: (1) RBAC for the Argo CD app-controller SA, (2) namespace label/permissions, (3) connectivity to the target cluster if multi-cluster."},
+{t:"gitops",d:"hard",
+ q:"How does Argo CD handle CRDs that do not yet exist on the cluster when syncing an Application?",
+ o:["Argo CD syncs CRDs first (they have a sync wave of -1 by default) before syncing resources that depend on them","CRDs must be pre-installed manually","Argo CD skips unknown CRDs","Argo CD fails immediately on unknown CRDs"],
+ a:0,e:"Argo CD uses <strong>sync waves</strong> and by default assigns CRDs to wave -1 (synced first). This ensures CRDs are installed before the custom resources that use them. You can fine-tune this with the <code>argocd.argoproj.io/sync-wave</code> annotation."},
+{t:"gitops",d:"scenario",
+ q:"Scenario: An Argo CD Application is Synced and Healthy, but a developer reports that their manual change to a Deployment was reverted automatically. What GitOps feature caused this?",
+ o:["Self-heal is enabled on the Application's sync policy — it reverts drift back to the Git state","Auto-sync triggered by a new commit","Argo CD has a bug","The admission webhook reverted the change"],
+ a:0,e:"<strong>Self-heal</strong> (spec.syncPolicy.automated.selfHeal: true) causes Argo CD to continuously monitor the live cluster state and immediately revert any drift back to the Git-defined state, including manual edits."},
+{t:"gitops",d:"scenario",
+ q:"Scenario: You have 50 microservices to deploy across 10 clusters with per-cluster configuration. What Argo CD feature best handles this at scale?",
+ o:["ApplicationSet with a Matrix or Cluster generator to generate Application CRs for each service×cluster combination","50 separate Argo CD Application CRs maintained manually","One Application per cluster using Helm","A custom operator"],
+ a:0,e:"<strong>ApplicationSet</strong> with generators (cluster, list, git directory, matrix) can dynamically create hundreds of Application CRs from a template, scaling GitOps across many services and clusters without manual repetition."},
+{t:"gitops",d:"easy",
+ q:"What does the 'prune' option in Argo CD sync policy do?",
+ o:["Deletes resources from the cluster that are no longer defined in the Git repository","Deletes old Git commits","Removes completed builds","Prunes Docker image layers"],
+ a:0,e:"When <strong>prune: true</strong> is set, Argo CD deletes cluster resources that exist on the cluster but are no longer present in the Git repo during a sync. Without this, orphaned resources are left behind."},
+{t:"gitops",d:"medium",
+ q:"How do you configure Argo CD to sync only specific resources and skip others in an Application?",
+ o:["Use spec.syncPolicy.syncOptions with resource inclusions/exclusions, or use Application's resource filter","Edit the Git repo to remove resources","Use Argo CD AppProject resource filters","Create separate Applications for each resource"],
+ a:0,e:"<strong>AppProject</strong> resource allow/deny lists and Application-level resource filters let you restrict what Argo CD can sync. You can also use annotations on individual resources to exclude them from sync."},
+{t:"gitops",d:"hard",
+ q:"An Argo CD Application using a Helm chart keeps showing OutOfSync even after a successful sync. What is a common cause?",
+ o:["Helm generates non-deterministic resource fields (e.g., random annotations) that always appear different from the live state","The Git repo has merge conflicts","Argo CD is buggy","The cluster has too many resources"],
+ a:0,e:"Certain Helm charts generate <strong>non-deterministic values</strong> (e.g., last-applied-configuration annotations, random suffixes) that change on every render. Use <code>ignoreDifferences</code> in the Application spec to tell Argo CD to ignore specific field paths."},
+{t:"gitops",d:"scenario",
+ q:"Scenario: The Argo CD repo-server pod is in CrashLoopBackOff. All Application syncs are failing. What is the likely cause and first step?",
+ o:["Check repo-server pod logs for plugin errors, OOM kills, or Git credential issues","Delete and recreate all Applications","Restart the Argo CD instance","Check cluster DNS"],
+ a:0,e:"The <strong>repo-server</strong> handles Git repo access, manifest generation, and plugins. Check: <code>oc logs -n openshift-gitops deployment/openshift-gitops-repo-server</code> for OOM kills (increase memory limits), plugin crashes, or credential errors."},
+{t:"gitops",d:"medium",
+ q:"What is an Argo CD AppProject used for?",
+ o:["Defining boundaries for a team's Applications — restricting source repos, destination clusters/namespaces, and allowed resource types","Grouping Helm charts","Defining CI/CD pipelines","Managing Argo CD user accounts"],
+ a:0,e:"<strong>AppProject</strong> (AppProj CR) defines tenant boundaries in Argo CD: which Git repos, destination clusters, namespaces, and Kubernetes resource kinds are permitted for Applications within that project. This enforces multi-tenancy."},
+{t:"gitops",d:"easy",
+ q:"How do you log in to the default Argo CD instance's admin account after a fresh GitOps Operator install?",
+ o:["Retrieve the auto-generated password from the 'openshift-gitops-cluster' Secret in the openshift-gitops namespace","Username: admin, Password: admin","Get it from the OCP web console cluster info","Use oc login credentials"],
+ a:0,e:"The initial admin password is stored in the Secret <strong>openshift-gitops-cluster</strong> in the openshift-gitops namespace: <code>oc get secret openshift-gitops-cluster -n openshift-gitops -o jsonpath='{.data.admin\\.password}' | base64 -d</code>"},
+{t:"gitops",d:"hard",
+ q:"How do you configure Argo CD to use a custom TLS certificate for its server Route in OCP?",
+ o:["Set spec.server.route.tls in the ArgoCD CR to specify the termination type and certificate secret","Edit the Route manually","Patch the Argo CD deployment env vars","Use an OCP passthrough Route"],
+ a:0,e:"In the <strong>ArgoCD CR</strong>, set <code>spec.server.route.tls.termination: reencrypt</code> (default in OCP 4.19) and optionally reference a TLS Secret. The GitOps Operator reconciles the Route with the specified TLS configuration."},
+{t:"gitops",d:"scenario",
+ q:"Scenario: A team member deleted a namespace managed by Argo CD outside of GitOps. Now the Application shows 'Unknown' health. What happens on the next sync?",
+ o:["Argo CD recreates the namespace and all its resources (if CreateNamespace sync option is enabled and prune is off for the namespace itself)","Nothing — Argo CD ignores deleted namespaces","The Application is auto-deleted","Argo CD marks the Application as failed permanently"],
+ a:0,e:"If <strong>CreateNamespace=true</strong> is in syncOptions and auto-sync is enabled, Argo CD will recreate the namespace and re-deploy all resources from Git on the next sync cycle. The Application returns to Healthy/Synced after sync completes."},
+{t:"gitops",d:"medium",
+ q:"What command forces an immediate sync of an Argo CD Application from the CLI?",
+ o:["argocd app sync <app-name> OR oc annotate application.argoproj.io/<name> argocd.argoproj.io/refresh=hard","oc rollout restart application/<name>","argocd refresh <app-name>","oc sync app <app-name>"],
+ a:0,e:"<code>argocd app sync &lt;app-name&gt;</code> triggers an immediate sync. You can also trigger a refresh (re-read Git) with <code>argocd app get &lt;name&gt; --refresh</code> or by adding the <code>argocd.argoproj.io/refresh: hard</code> annotation to the Application CR."},
+
+// ─────────────────────────────────────────────────────────────
+// DEV SPACES (20)
+// ─────────────────────────────────────────────────────────────
+{t:"devspaces",d:"easy",
+ q:"OpenShift Dev Spaces is based on which upstream open-source project?",
+ o:["Eclipse Che","Coder","Gitpod","JetBrains Space"],
+ a:0,e:"OpenShift Dev Spaces is Red Hat's enterprise distribution of <strong>Eclipse Che</strong>, providing browser-based cloud developer workspaces on Kubernetes/OpenShift."},
+{t:"devspaces",d:"easy",
+ q:"What file at the root of a repository defines a Dev Spaces workspace (tools, commands, containers)?",
+ o:["devfile.yaml","workspace.yaml","che-config.yaml",".devspace/config.yaml"],
+ a:0,e:"A <strong>devfile.yaml</strong> following the Devfile v2 specification defines the workspace: components (container images), commands (build, run, test, debug), and events (postStart, preStop)."},
+{t:"devspaces",d:"easy",
+ q:"Which CRD represents a running user workspace instance in OCP Dev Spaces?",
+ o:["DevWorkspace","CheCluster","WorkspaceTemplate","DevEnvironment"],
+ a:0,e:"The <strong>DevWorkspace</strong> CR (workspace.devfile.io/v1alpha2) is created per user workspace. The DevWorkspace Operator reconciles it into a running Pod with the user's development tools."},
+{t:"devspaces",d:"medium",
+ q:"A Dev Spaces workspace is stuck in 'Starting'. What are the most common causes?",
+ o:["Image pull failures (private registry or missing pull secret), resource quota exceeded, or PVC provisioning failure","The devfile.yaml has a typo","The user's browser is not supported","The OCP version is too old"],
+ a:0,e:"Check: (1) <code>oc describe devworkspace &lt;name&gt;</code> for events, (2) workspace pod for ImagePullBackOff, (3) namespace resource quota, (4) PVC status for the workspace storage. These are the most common blocking issues."},
+{t:"devspaces",d:"medium",
+ q:"What is the Universal Developer Image (UDI) in OpenShift Dev Spaces?",
+ o:["A pre-built image bundling common language runtimes (Java, Node, Python, Go, .NET) and dev tools for polyglot development","A minimal base image for production","A RHEL hardened image for security scanning","A VM image for bare metal Dev Spaces"],
+ a:0,e:"The <strong>Universal Developer Image (UDI)</strong> is a 'batteries-included' workspace image provided by Red Hat. It includes compilers, runtimes, and CLI tools for multiple languages so developers can start immediately without a custom image."},
+{t:"devspaces",d:"medium",
+ q:"How does Dev Spaces authenticate users in OCP?",
+ o:["Via OpenShift OAuth (OIDC) — users log in with their OCP credentials","Via LDAP directly","Via GitHub SSO only","Via a local Jenkins user database"],
+ a:0,e:"Dev Spaces integrates with <strong>OpenShift OAuth</strong>. Users are redirected to the OCP OAuth login page. After authentication, their OCP identity is used to create and scope their workspace resources."},
+{t:"devspaces",d:"hard",
+ q:"A developer reports their Dev Spaces workspace is slow — the editor takes minutes to respond. What should you investigate?",
+ o:["Check workspace pod CPU/memory limits, PVC I/O performance, and whether the workspace is running on an oversubscribed node","Reinstall Dev Spaces","Check cluster DNS","Upgrade the browser"],
+ a:0,e:"Slow workspaces are usually caused by: (1) insufficient CPU/memory limits on the workspace pod, (2) slow PVC I/O (especially with NFS or slow storage), (3) noisy neighbors on the node. Increase resource requests/limits in the devfile or CheCluster defaults."},
+{t:"devspaces",d:"hard",
+ q:"What CRD controls the cluster-level configuration of the entire Dev Spaces instance?",
+ o:["CheCluster","DevWorkspaceCluster","DevSpacesConfig","CheConfig"],
+ a:0,e:"The <strong>CheCluster</strong> CR (org.eclipse.che/v2) is the top-level configuration object for a Dev Spaces installation. It controls workspace defaults, storage, networking, OAuth, plugins, and resource limits."},
+{t:"devspaces",d:"scenario",
+ q:"Scenario: All Dev Spaces workspaces fail to start after an OCP upgrade. The DevWorkspace Operator pods are running. What should you check first?",
+ o:["Check if the DevWorkspace Operator webhook is functioning by inspecting webhook configurations and checking for validation failures","Check user browser compatibility","Check Git credentials","Check if DNS has changed"],
+ a:0,e:"After an OCP upgrade, <strong>webhook configurations</strong> can become stale or reference old CA bundles. Run <code>oc get mutatingwebhookconfiguration</code> and <code>oc get validatingwebhookconfiguration</code> and check the Dev Workspace webhook CA cert is current."},
+{t:"devspaces",d:"scenario",
+ q:"Scenario: A developer cannot access their workspace URL and gets a 502 Bad Gateway from the OCP Router. The workspace pod is Running. What should you check?",
+ o:["Check the Route created for the workspace and the service/port targeting the workspace pod; also check network policies","Check the devfile.yaml","Restart the workspace","Check OCP version"],
+ a:0,e:"A 502 means the Router can reach the Route but the backend service is not responding correctly. Check: (1) The workspace service and port match the container's listening port, (2) NetworkPolicies block the Router egress to workspace pod."},
+{t:"devspaces",d:"easy",
+ q:"Where are Dev Spaces workspace resources (pods, PVCs) created by default?",
+ o:["In the user's namespace (named after their username)","In the openshift-devspaces namespace","In the default namespace","In a shared workspace namespace"],
+ a:0,e:"Each user's workspace resources are created in a <strong>dedicated namespace</strong> named after the user (e.g., <code>user1-devspaces</code>). This provides isolation between developers' workspaces."},
+{t:"devspaces",d:"medium",
+ q:"How do you configure a default memory limit for all Dev Spaces workspaces cluster-wide?",
+ o:["Set spec.devEnvironments.defaultComponents[].memoryLimit in the CheCluster CR","Edit each devfile.yaml","Set a ResourceQuota on all workspace namespaces","Use a LimitRange named 'devspaces-limits'"],
+ a:0,e:"The <strong>CheCluster CR</strong> (spec.devEnvironments) has fields for default container resources including <code>defaultComponents</code> with memory/CPU limits that apply to all workspaces not overriding these values in their devfile."},
+{t:"devspaces",d:"hard",
+ q:"What is the 'DevWorkspace Operator' and why is it separate from the Dev Spaces Operator?",
+ o:["DevWorkspace Operator is the low-level runtime that manages workspace lifecycle CRDs; Dev Spaces Operator installs on top adding Che-specific features","They are the same operator","DevWorkspace handles UI; Dev Spaces handles storage","Dev Spaces is upstream; DevWorkspace is enterprise"],
+ a:0,e:"The <strong>DevWorkspace Operator</strong> manages the core <code>DevWorkspace</code> CRD lifecycle (creating pods, PVCs, services for workspaces). The <strong>Dev Spaces Operator</strong> installs Che-specific components (dashboard, gateway, plugin registry) on top of the DevWorkspace Operator."},
+{t:"devspaces",d:"scenario",
+ q:"Scenario: Dev Spaces is installed but the dashboard is not loading — it returns 404. The che-dashboard pod is running. What is the likely issue?",
+ o:["The gateway/ingress Route is misconfigured or the gateway Pod (traefik) is not routing correctly to the dashboard service","The dashboard has a bug","The user's DNS resolver is broken","The CheCluster is not deployed"],
+ a:0,e:"Dev Spaces uses a <strong>gateway component (traefik)</strong> to route all traffic including the dashboard. If the gateway Route is missing, or the traefik config doesn't route <code>/</code> to the che-dashboard service, users get a 404. Check <code>oc get route -n openshift-devspaces</code> and the gateway pod logs."},
+{t:"devspaces",d:"medium",
+ q:"How can a developer share a workspace configuration with their entire team in Dev Spaces?",
+ o:["Commit a devfile.yaml to the team's Git repository — team members open the repo URL in Dev Spaces to get identical workspaces","Export workspace as a tar.gz","Use a ConfigMap in the team namespace","Share the workspace URL directly"],
+ a:0,e:"A <strong>devfile.yaml</strong> committed to a Git repo is the standard sharing mechanism. Team members open Dev Spaces, enter the repo URL, and get an identical workspace defined by the committed devfile — enabling reproducible developer environments."},
+{t:"devspaces",d:"hard",
+ q:"A Dev Spaces installation uses NFS for workspace PVC storage. Developers report that workspace startup is very slow (5+ minutes). What is the recommended storage improvement?",
+ o:["Switch to a faster ReadWriteOnce storage class (e.g., ODF/Ceph RBD) or use ephemeral storage for workspace /projects","Add more NFS servers","Increase PVC size","Disable workspace persistence"],
+ a:0,e:"NFS has high latency for small I/O operations common in IDE workloads (file watching, git operations). Switching to block storage (ODF RBD, local-path) dramatically improves workspace responsiveness. For /tmp-style usage, ephemeral emptyDir avoids storage overhead entirely."},
+{t:"devspaces",d:"scenario",
+ q:"Scenario: An engineer needs to add a new CLI tool (e.g., kubectl-argo-rollouts) to all Dev Spaces workspaces without asking developers to update their devfiles. What is the recommended approach?",
+ o:["Add a default component with the tool's image to CheCluster.spec.devEnvironments.defaultComponents","Add it to the Universal Developer Image and rebuild","Update all devfiles in all repos","Install it on every OCP node"],
+ a:0,e:"<strong>CheCluster.spec.devEnvironments.defaultComponents</strong> lets admins inject additional containers into every workspace. This is ideal for mandatory tools (security scanners, internal CLIs) without requiring developer devfile changes."},
+{t:"devspaces",d:"medium",
+ q:"What happens to workspace data (code, files) when a Dev Spaces workspace is stopped?",
+ o:["Data in the /projects directory is persisted in the workspace PVC; data outside /projects in non-persistent volumes is lost","All data is lost on stop","Data is committed to Git automatically","Data is backed up to an S3 bucket"],
+ a:0,e:"The <strong>/projects</strong> directory in a Dev Spaces workspace is backed by a PVC (persistent). Files outside /projects in ephemeral container layers are lost when the workspace stops. This is why source code should always be cloned into /projects."},
+{t:"devspaces",d:"easy",
+ q:"Which command-line tool is used to manage Dev Spaces from the CLI?",
+ o:["chectl (community) or configure directly via CheCluster CR and oc CLI","devspacectl","ocdevspaces","kubectl-devspaces"],
+ a:0,e:"<strong>chectl</strong> is the community CLI tool for Eclipse Che/Dev Spaces management. However, for OCP-supported Dev Spaces, most operations are done via the <strong>CheCluster CR</strong> using standard <code>oc</code> commands."},
+
+// ─────────────────────────────────────────────────────────────
+// HELM (20)
+// ─────────────────────────────────────────────────────────────
+{t:"helm",d:"easy",
+ q:"What is a Helm Chart?",
+ o:["A package of Kubernetes resource templates with values that can be customized at install time","A Docker image format","A Kubernetes CRD","An OCP BuildConfig template"],
+ a:0,e:"A <strong>Helm chart</strong> is a collection of Kubernetes manifest templates (in the templates/ directory) plus a values.yaml file for defaults. Users customize behavior by overriding values at install time."},
+{t:"helm",d:"easy",
+ q:"Which file in a Helm chart contains the default configuration values?",
+ o:["values.yaml","Chart.yaml","defaults.yaml","config.yaml"],
+ a:0,e:"<strong>values.yaml</strong> holds default values for all chart templates. Users override these with <code>--set key=value</code> or <code>-f custom-values.yaml</code> at install/upgrade time."},
+{t:"helm",d:"easy",
+ q:"Which command upgrades an existing Helm release and installs it if it doesn't exist yet?",
+ o:["helm upgrade --install","helm install --force","helm upsert","helm apply"],
+ a:0,e:"<strong>helm upgrade --install</strong> is the idempotent pattern used in CI/CD: if the release exists it upgrades it; if not, it installs it. This avoids conditional logic in pipelines."},
+{t:"helm",d:"medium",
+ q:"A 'helm upgrade' fails with 'UPGRADE FAILED: another operation (install/upgrade/rollback) is in progress'. What should you do?",
+ o:["Roll back the stuck release with 'helm rollback <release> <revision>' or delete the pending release secret","Wait indefinitely","Reinstall Helm","Delete the namespace"],
+ a:0,e:"Helm stores release state in Secrets. If a previous operation left the release in 'pending-upgrade' state, run <code>helm rollback &lt;release&gt; &lt;revision&gt;</code> to restore a previous state, or manually delete the pending-upgrade Secret."},
+{t:"helm",d:"medium",
+ q:"How do you view the values used in a currently deployed Helm release?",
+ o:["helm get values <release-name> -n <namespace>","helm show values <release-name>","helm describe <release-name>","oc get helmrelease <release-name>"],
+ a:0,e:"<code>helm get values &lt;release-name&gt; -n &lt;namespace&gt;</code> shows the user-supplied values for the deployed release. Add <code>--all</code> to see both user-supplied and default values merged."},
+{t:"helm",d:"medium",
+ q:"What is a Helm Hook used for?",
+ o:["Running Kubernetes resources (Jobs, Pods) at specific lifecycle events: pre-install, post-install, pre-upgrade, pre-delete, etc.","Calling webhooks after chart install","Sending notifications to Slack","Triggering CI/CD pipelines"],
+ a:0,e:"<strong>Helm Hooks</strong> use the annotation <code>helm.sh/hook: pre-install</code> (etc.) on Kubernetes resources (typically Jobs) to run them at specific chart lifecycle events — e.g., running DB migrations before an upgrade."},
+{t:"helm",d:"hard",
+ q:"A Helm pre-install hook Job fails and the entire 'helm install' fails. How do you clean up and retry?",
+ o:["helm uninstall <release> --no-hooks then re-run helm install, or delete the failed Job and use helm install --replace","Delete the namespace and retry","Run helm rollback","Manually delete the release Secret"],
+ a:0,e:"Use <code>helm uninstall &lt;release&gt; --no-hooks</code> to remove the failed release without re-running hooks. Then fix the issue and re-run <code>helm install</code>. The <code>helm.sh/hook-delete-policy</code> annotation on the hook resource can also configure automatic cleanup."},
+{t:"helm",d:"hard",
+ q:"How do you render Helm chart templates locally without installing to the cluster?",
+ o:["helm template <release-name> <chart> -f values.yaml","helm dry-run <release-name> <chart>","helm render <chart>","helm show manifests <chart>"],
+ a:0,e:"<code>helm template</code> renders chart templates locally without deploying to a cluster. This is useful for reviewing what will be installed, debugging template logic, or passing rendered manifests to tools like Argo CD or Kustomize."},
+{t:"helm",d:"scenario",
+ q:"Scenario: After a 'helm upgrade', a Deployment is broken. How do you quickly roll back to the previous working version?",
+ o:["helm rollback <release-name> <revision> — use 'helm history <release-name>' to find the last good revision","Redeploy from Git","oc rollout undo deployment/<name>","Delete and reinstall the chart"],
+ a:0,e:"<code>helm history &lt;release-name&gt;</code> shows all revisions. <code>helm rollback &lt;release-name&gt; &lt;revision&gt;</code> re-deploys the chart as it was in that revision, including all values and templates."},
+{t:"helm",d:"scenario",
+ q:"Scenario: A Helm chart installs fine in 'dev' namespace but fails in 'prod' with 'admission webhook denied the request'. What is the likely cause?",
+ o:["The prod namespace has stricter SCCs, PodSecurity admission, or other admission controllers that reject the pod spec","The chart has a bug only in prod","The prod cluster is a different OCP version","The Helm values are wrong for prod"],
+ a:0,e:"<strong>PodSecurity admission</strong> (or custom admission webhooks) enforces stricter policies in prod. Common causes: the chart requests privileged access, uses hostPath, or runs as root. Adjust the chart values or SCC/PSA configuration for prod."},
+{t:"helm",d:"easy",
+ q:"What OCP-specific CRD allows cluster admins to register Helm chart repositories available cluster-wide?",
+ o:["HelmChartRepository","HelmRegistry","ChartRepo","ClusterHelmRepo"],
+ a:0,e:"<strong>HelmChartRepository</strong> (helm.openshift.io/v1beta1) is an OCP-specific cluster-scoped CR that registers a Helm repo URL. The OCP web console Developer Catalog and CLI discover charts from registered repositories."},
+{t:"helm",d:"medium",
+ q:"How do you list all deployed Helm releases across all namespaces?",
+ o:["helm list -A","helm list --all","helm get all","helm show releases -A"],
+ a:0,e:"<code>helm list -A</code> (or <code>--all-namespaces</code>) lists all Helm releases across all namespaces. Without <code>-A</code>, only releases in the current kubeconfig namespace are shown."},
+{t:"helm",d:"hard",
+ q:"What is the purpose of 'helm lint'?",
+ o:["Validates the chart for common errors (YAML syntax, required fields, template rendering issues) without deploying","Installs the chart in a test namespace","Checks if the chart is already deployed","Validates Kubernetes API compatibility"],
+ a:0,e:"<code>helm lint</code> checks a chart's structure and templates for issues before deployment. It catches YAML errors, missing required values, and invalid template expressions — a key step in CI pipelines before publishing a chart."},
+{t:"helm",d:"medium",
+ q:"How do you pass a YAML file with custom values to override chart defaults during install?",
+ o:["helm install <release> <chart> -f custom-values.yaml","helm install <release> <chart> --values-file custom-values.yaml","helm install <release> <chart> --override custom-values.yaml","helm install <release> <chart> -v custom-values.yaml"],
+ a:0,e:"The <strong>-f (or --values) flag</strong> accepts a YAML file. You can chain multiple <code>-f</code> flags; later files take precedence over earlier ones, and <code>--set</code> overrides take precedence over all files."},
+{t:"helm",d:"scenario",
+ q:"Scenario: A Helm chart installs a Deployment but the pod has the wrong image tag. The values.yaml has the correct default. What might be overriding it?",
+ o:["A --set flag in the CI pipeline command, or a -f override values file, is setting a different image tag","The chart has a bug","The ImageStream is overriding the tag","The registry is returning a different image"],
+ a:0,e:"Check the exact <code>helm upgrade</code> command in CI for <strong>--set image.tag=...</strong> or <strong>-f override-values.yaml</strong>. Run <code>helm get values &lt;release&gt;</code> to see the actual computed values used in the deployed release."},
+{t:"helm",d:"hard",
+ q:"What is the Helm 'lookup' function and when would a support engineer use it?",
+ o:["It looks up existing Kubernetes resources in the cluster during template rendering — useful to conditionally create resources or read existing ones","It searches for charts in a repo","It validates YAML schemas","It looks up Helm Hub for similar charts"],
+ a:0,e:"<code>lookup</code> in a Helm template queries the live cluster state during rendering. For example: checking if a Secret already exists before creating one. Support engineers use this to understand why templates behave differently in different cluster states."},
+{t:"helm",d:"easy",
+ q:"What does 'helm test <release-name>' do?",
+ o:["Runs Job/Pod resources annotated with 'helm.sh/hook: test' to validate the deployed release","Runs unit tests on the chart templates","Performs a load test on the deployment","Validates the Helm chart YAML"],
+ a:0,e:"<code>helm test</code> executes hook resources with the <strong>helm.sh/hook: test</strong> annotation — typically Jobs that verify the application is responding correctly after install (e.g., curl a health endpoint)."},
+{t:"helm",d:"medium",
+ q:"How do you add a password-protected Helm chart repository?",
+ o:["helm repo add <name> <url> --username <user> --password <pass>","helm repo add <name> <url> --auth <base64-creds>","helm repo add <name> <url> --secret <k8s-secret>","helm credentials add <name> --user <user>"],
+ a:0,e:"<code>helm repo add --username --password</code> adds a repository with HTTP basic authentication. Credentials are stored locally in the Helm repository configuration file (<code>~/.config/helm/repositories.yaml</code>)."},
+{t:"helm",d:"scenario",
+ q:"Scenario: A team is using Argo CD to deploy Helm charts. They update values.yaml in Git but Argo CD shows the app as 'Synced' even though the deployment has the old values. Why?",
+ o:["Argo CD compares the rendered manifest to the live state — if the live state already matches the rendered output (e.g., a previous manual helm upgrade), it shows Synced even if the source changed","Argo CD has a caching bug","The Git webhook is broken","The chart version didn't change"],
+ a:0,e:"Argo CD's sync status is based on comparing <strong>rendered manifests</strong> to the <strong>live cluster state</strong>, not to Git history. If a previous <code>helm upgrade</code> was run manually with the same values, the live state matches the Git-rendered output and Argo CD shows Synced."},
+
+// ─────────────────────────────────────────────────────────────
+// SERVERLESS (20)
+// ─────────────────────────────────────────────────────────────
+{t:"serverless",d:"easy",
+ q:"OpenShift Serverless is based on which open-source project?",
+ o:["Knative (Knative Serving + Knative Eventing)","OpenFaaS","AWS Lambda runtime","Apache OpenWhisk"],
+ a:0,e:"OpenShift Serverless is Red Hat's certified distribution of <strong>Knative</strong>, providing Knative Serving (request-driven autoscaling) and Knative Eventing (event-driven architectures) on OCP."},
+{t:"serverless",d:"easy",
+ q:"What namespace is created for Knative Serving when OpenShift Serverless is installed?",
+ o:["knative-serving","openshift-serverless","knative-system","serverless-serving"],
+ a:0,e:"The OpenShift Serverless Operator creates the <strong>knative-serving</strong> namespace and deploys all Knative Serving components (activator, autoscaler, controller, webhook) into it."},
+{t:"serverless",d:"easy",
+ q:"What is the key capability of Knative Serving that differentiates it from standard Kubernetes Deployments?",
+ o:["Automatic scale-to-zero and scale-from-zero based on incoming request traffic","Multi-cluster deployment","Built-in CI/CD integration","Image scanning"],
+ a:0,e:"<strong>Scale-to-zero</strong> is the flagship feature: when no requests are incoming, Knative Serving scales the pod count to zero, saving resources. When a new request arrives, it scales back up (scale-from-zero), with the activator handling the cold start."},
+{t:"serverless",d:"medium",
+ q:"What is a Knative 'Revision' in Knative Serving?",
+ o:["An immutable snapshot of a Knative Service configuration at a point in time — each update creates a new Revision","A Kubernetes Deployment version","A Git commit reference","A rollback checkpoint"],
+ a:0,e:"A <strong>Revision</strong> is an immutable snapshot of a Knative Service's configuration (image, env vars, resource limits). Every update to a Service creates a new Revision. Traffic can be split between Revisions for canary/blue-green deployments."},
+{t:"serverless",d:"medium",
+ q:"How do you split traffic 80/20 between two Knative Service revisions?",
+ o:["Set spec.traffic in the Knative Service with percent values for each revision name","Use an OCP Route with weight annotations","Use an Istio VirtualService","Use an HPA with 2 pods at 80% and 1 at 20%"],
+ a:0,e:"<strong>spec.traffic</strong> in the Knative Service CR allows percentage-based traffic splitting between named revisions: e.g., 80% to 'stable' revision and 20% to 'canary' revision. This is Knative's native canary/blue-green capability."},
+{t:"serverless",d:"medium",
+ q:"A Knative Service is taking 10+ seconds to respond to the first request (cold start). What is the cause and how can you mitigate it?",
+ o:["Scale-to-zero means the pod must start from scratch on cold start. Mitigate with minScale: 1 to keep at least one pod always running","The container image is corrupted","The cluster has no internet access","The Route is misconfigured"],
+ a:0,e:"Set <strong>autoscaling.knative.dev/minScale: '1'</strong> annotation on the Knative Service to maintain at least one running instance, eliminating cold starts. This trades cost savings for latency consistency."},
+{t:"serverless",d:"medium",
+ q:"What is Knative Eventing's 'Broker and Trigger' pattern?",
+ o:["A Broker receives events from multiple sources; Triggers filter events and route them to subscriber services based on CloudEvent attributes","A message queue for storing events","A Jenkins pipeline trigger mechanism","An HTTP load balancer"],
+ a:0,e:"The <strong>Broker</strong> is an event hub. <strong>Triggers</strong> subscribe to specific event types/sources from the Broker and forward matching events to subscriber services (Knative Services, URLs, etc.). This enables event filtering and fan-out."},
+{t:"serverless",d:"hard",
+ q:"A Knative Service is showing 'Ready: Unknown / Reason: RevisionMissing'. What does this mean?",
+ o:["The referenced Revision has not yet been created or has been deleted — the Service cannot route traffic without a valid Revision","The service image is missing","DNS is broken","The Route is not created yet"],
+ a:0,e:"<strong>RevisionMissing</strong> means the Service's traffic config references a Revision that doesn't exist. This can happen if a Revision was manually deleted or a deployment failed before the Revision was created. Check <code>oc get revisions -n &lt;ns&gt;</code>."},
+{t:"serverless",d:"hard",
+ q:"How does the Knative autoscaler (KPA) decide when to scale up a Knative Service?",
+ o:["Based on concurrent requests per pod (target concurrency); when actual concurrency exceeds the target, it scales up","Based on CPU utilization like HPA","Based on memory usage","Based on a fixed schedule"],
+ a:0,e:"The Knative Pod Autoscaler (<strong>KPA</strong>) uses <strong>concurrent requests per pod</strong> as its scaling metric (default target: 100 concurrent requests/pod). You can tune this with the <code>autoscaling.knative.dev/target</code> annotation."},
+{t:"serverless",d:"scenario",
+ q:"Scenario: A Knative Service deployed in OCP is not accessible from outside the cluster. The service shows Ready=True. What should you check?",
+ o:["Check if the Knative Service has a Route created and the ingress (Kourier or Istio) is properly configured; verify the Route hostname resolves externally","Check if the pod is running","Check resource limits","Check the Broker configuration"],
+ a:0,e:"Knative Serving creates an OCP <strong>Route</strong> for each Service. Verify the Route exists with <code>kn service describe &lt;name&gt;</code> or <code>oc get route -n &lt;ns&gt;</code>. Also ensure the cluster's ingress/gateway (Kourier) is operational."},
+{t:"serverless",d:"scenario",
+ q:"Scenario: Events are being sent to a Knative Eventing Broker but the subscriber Trigger is not receiving them. What should you check?",
+ o:["Check the Trigger's filter spec matches the event type/source, check the subscriber URL is reachable, and check Broker delivery status","Check the event producer code","Check the cluster DNS","Check Argo CD sync status"],
+ a:0,e:"Troubleshoot in order: (1) <code>oc describe trigger &lt;name&gt;</code> for conditions, (2) verify the Trigger filter (event type/source) matches incoming events, (3) verify the subscriber (Knative Service) is Ready, (4) check for deadLetterSink messages indicating delivery failures."},
+{t:"serverless",d:"easy",
+ q:"Which CLI tool is used to manage Knative Services, Revisions, and Triggers from the command line?",
+ o:["kn (Knative CLI)","oc serverless","kubectl knative","knctl"],
+ a:0,e:"<strong>kn</strong> is the Knative CLI. Examples: <code>kn service create/update/delete</code>, <code>kn revision list</code>, <code>kn trigger create</code>. It provides a streamlined interface compared to raw <code>kubectl apply</code> for Knative resources."},
+{t:"serverless",d:"medium",
+ q:"What does 'kn service update <name> --traffic @latest=100' do?",
+ o:["Routes 100% of traffic to the latest Revision of the Knative Service","Scales the service to 100 replicas","Updates the service image tag to 'latest'","Deletes all previous Revisions"],
+ a:0,e:"<code>--traffic @latest=100</code> routes 100% of incoming requests to the most recently created Revision. This is useful after a canary deployment to fully cut over to the new version."},
+{t:"serverless",d:"hard",
+ q:"What is the role of the Knative 'Activator' component?",
+ o:["Buffers requests when a Service is scaled to zero and triggers scale-up, then proxies requests once the pod is ready","It activates Knative Eventing sources","It manages Broker subscriptions","It authenticates incoming requests"],
+ a:0,e:"The <strong>Activator</strong> sits in the request path when a Service has zero pods. It holds incoming requests, triggers the autoscaler to scale up, and then proxies the buffered requests to the newly started pod — enabling near-seamless scale-from-zero behavior."},
+{t:"serverless",d:"scenario",
+ q:"Scenario: A Knative Service needs to access a private database password. What is the recommended approach?",
+ o:["Reference a Kubernetes Secret in the Knative Service spec (spec.template.spec.containers.env.valueFrom.secretKeyRef) like any pod","Use environment variables hardcoded in the Service","Store the password in the Revision name","Use a Knative Eventing source"],
+ a:0,e:"Knative Services are backed by a standard Kubernetes pod spec, so <strong>Secret references via valueFrom.secretKeyRef</strong> or volume mounts work exactly as with regular pods. Secrets can also be referenced via config maps or projected volumes."},
+{t:"serverless",d:"medium",
+ q:"What is a Knative 'PingSource'?",
+ o:["An eventing source that generates CloudEvents on a fixed cron schedule with a specified payload","A network ping health check","A trigger for HTTP POST requests","A Kafka consumer group"],
+ a:0,e:"<strong>PingSource</strong> generates CloudEvents at a configurable cron schedule (e.g., every minute) with a fixed JSON payload. It's useful for scheduled tasks, heartbeats, and periodic processing workflows."},
+{t:"serverless",d:"hard",
+ q:"What networking component does OpenShift Serverless use as the default ingress/gateway for Knative Services in OCP 4.x?",
+ o:["Kourier (a lightweight Envoy-based ingress)","OCP HAProxy Router","Istio","Nginx Ingress Controller"],
+ a:0,e:"OpenShift Serverless uses <strong>Kourier</strong> as the default ingress gateway for Knative Serving. Kourier is a lightweight Envoy-based gateway purpose-built for Knative. Service Mesh (Istio) is optional and supported for mTLS scenarios."},
+{t:"serverless",d:"scenario",
+ q:"Scenario: After installing OpenShift Serverless, users report that Knative Services are being created but the Routes are not being generated. What should you verify?",
+ o:["Verify that the KnativeServing CR is in 'Ready' state and the kourier-ingress pods are running in knative-serving-ingress namespace","Check the OCP Router","Check user RBAC","Check the OCP version compatibility"],
+ a:0,e:"Routes are created by the <strong>Knative net-kourier</strong> controller. If KnativeServing is not fully Ready, or the Kourier pods in <strong>knative-serving-ingress</strong> namespace are not running, Route generation will fail. Run <code>oc get knativeserving knative-serving -n knative-serving</code> to check status."},
+{t:"serverless",d:"easy",
+ q:"What standard specification do Knative Eventing events follow?",
+ o:["CloudEvents (CNCF specification)","OpenAPI","AsyncAPI","AMQP"],
+ a:0,e:"Knative Eventing uses the <strong>CloudEvents</strong> specification (a CNCF project) as the standard format for events. CloudEvents define a common envelope (id, source, type, specversion) for event metadata, enabling interoperability between event producers and consumers."},
+{t:"serverless",d:"medium",
+ q:"What is a Knative 'SinkBinding' used for?",
+ o:["Injects the sink (destination) URL as an environment variable (K_SINK) into any Kubernetes resource that produces events","Binds a Knative Service to a Broker","Creates a database connection pool","Configures load balancing for Knative Services"],
+ a:0,e:"<strong>SinkBinding</strong> injects the <code>K_SINK</code> environment variable (the URL of the event destination/sink) into any Kubernetes workload (Deployment, Job, StatefulSet). This decouples event producers from specific sink URLs."},
+];
+
+// State
+let filteredQ = [...ALL_Q];
+let cur = 0;
+let answered = false;
+let correct = 0;
+let wrong = 0;
+let topicFilter = "all";
+const LETTERS = ["A","B","C","D"];
+
+// Topic scores tracking
+let tScores = {};
+TOPICS.forEach(t => tScores[t.id] = {c:0,w:0,t:0});
+ALL_Q.forEach(q => tScores[q.t].t++);
+
+function diffLabel(d){
+  if(d==="easy") return '<span class="diff-badge diff-easy">easy</span>';
+  if(d==="medium") return '<span class="diff-badge diff-medium">medium</span>';
+  if(d==="hard") return '<span class="diff-badge diff-hard">hard</span>';
+  return '<span class="diff-badge diff-scenario">scenario</span>';
+}
+
+function topicBadge(tid){
+  const t = TOPICS.find(x=>x.id===tid);
+  return `<span class="topic-badge" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}44">${t.label}</span>`;
+}
+
+function renderSidebar(){
+  const list = document.getElementById("topicList");
+  const allActive = topicFilter==="all";
+  let html = `<div class="topic-item${allActive?" active":""}" onclick="setTopic('all')">
+    <div class="topic-dot" style="background:#8b949e"></div>
+    <div class="topic-label">All Topics</div>
+    <div class="topic-count">${ALL_Q.length}q</div>
+  </div>`;
+  TOPICS.forEach(t=>{
+    const active = topicFilter===t.id;
+    const ts = tScores[t.id];
+    const done = ts.c+ts.w;
+    const progTxt = done>0 ? `${ts.c}/${ts.t}` : `${ts.t}q`;
+    html+=`<div class="topic-item${active?" active":""}" onclick="setTopic('${t.id}')">
+      <div class="topic-dot" style="background:${t.color}"></div>
+      <div class="topic-label">${t.label}</div>
+      <div class="${done>0?"topic-prog":"topic-count"}">${progTxt}</div>
+    </div>`;
+  });
+  list.innerHTML=html;
+}
+
+function setTopic(id){
+  topicFilter=id;
+  filteredQ = id==="all" ? [...ALL_Q] : ALL_Q.filter(q=>q.t===id);
+  cur=0; correct=0; wrong=0; answered=false;
+  TOPICS.forEach(t => tScores[t.id]={c:0,w:0,t:tScores[t.id].t});
+  renderSidebar();
+  renderProgress();
+  renderQuestion();
+}
+
+function updateScorePanel(){
+  document.getElementById("sc-correct").textContent=correct;
+  document.getElementById("sc-wrong").textContent=wrong;
+  document.getElementById("sc-remain").textContent=Math.max(0,filteredQ.length-cur);
+}
+
+function renderProgress(){
+  const pct=filteredQ.length?Math.round((cur/filteredQ.length)*100):0;
+  document.getElementById("progFill").style.width=pct+"%";
+  document.getElementById("progTxt").textContent=`${cur} / ${filteredQ.length}`;
+}
+
+function renderQuestion(){
+  renderProgress();
+  updateScorePanel();
+  answered=false;
+  const area=document.getElementById("mainArea");
+  if(cur>=filteredQ.length){renderResults(area);return;}
+  const q=filteredQ[cur];
+  document.getElementById("topbarTitle").textContent=q.q.length>70?q.q.substring(0,70)+"…":q.q;
+  document.getElementById("diffBadge").outerHTML=`<span id="diffBadge" class="diff-badge diff-${q.d}">${q.d}</span>`;
+  const isScenario=q.d==="scenario";
+  let scenarioHtml="";
+  if(isScenario){
+    scenarioHtml=`<div class="q-scenario">${q.q}</div>`;
+  }
+  area.innerHTML=`<div class="q-area"><div class="q-wrap">
+    <div class="q-header">
+      <div class="q-num">${String(cur+1).padStart(2,"0")} / ${filteredQ.length}</div>
+      <div class="q-badges">${topicBadge(q.t)} ${diffLabel(q.d)}</div>
+    </div>
+    ${isScenario?scenarioHtml:`<div class="q-text">${q.q}</div>`}
+    <div class="options" id="opts">
+      ${q.o.map((o,i)=>`<div class="option" id="opt${i}" onclick="pick(${i})">
+        <span class="opt-key">${LETTERS[i]}</span>
+        <span class="opt-text">${o}</span>
+      </div>`).join("")}
+    </div>
+    <div class="explanation" id="exp">${q.e}</div>
+    <div class="q-nav">
+      <div class="q-score">Score <span>${correct}</span> / ${cur}</div>
+      <button class="btn btn-green" id="nxtBtn" onclick="next()" disabled>Next →</button>
+    </div>
+  </div></div>`;
+}
+
+function pick(idx){
+  if(answered)return;
+  answered=true;
+  const q=filteredQ[cur];
+  document.querySelectorAll(".option").forEach(o=>o.classList.add("locked"));
+  if(idx===q.a){
+    document.getElementById("opt"+idx).classList.add("correct");
+    correct++; tScores[q.t].c++;
+  } else {
+    document.getElementById("opt"+idx).classList.add("wrong");
+    document.getElementById("opt"+q.a).classList.add("reveal");
+    wrong++; tScores[q.t].w++;
+  }
+  document.getElementById("exp").classList.add("show");
+  document.getElementById("nxtBtn").disabled=false;
+  updateScorePanel();
+  renderSidebar();
+}
+
+function next(){cur++;renderQuestion();}
+
+function renderResults(area){
+  renderProgress();
+  const total=filteredQ.length;
+  const pct=Math.round((correct/total)*100);
+  const grade=pct>=90?"Exceptional — expert-level support engineer!":
+               pct>=80?"Strong — excellent technical foundation.":
+               pct>=70?"Good — solid understanding with room to grow.":
+               pct>=60?"Developing — targeted study recommended.":
+                       "Needs improvement — revisit Red Hat docs.";
+
+  // Per-topic breakdown
+  const topicsInFilter=[...new Set(filteredQ.map(q=>q.t))];
+  const topicRows=topicsInFilter.map(tid=>{
+    const t=TOPICS.find(x=>x.id===tid);
+    const ts=tScores[tid];
+    const done=ts.c+ts.w;
+    const p=done>0?Math.round((ts.c/done)*100):0;
+    return `<div class="rb-row">
+      <div class="rb-label" style="color:${t.color}">${t.label}</div>
+      <div class="rb-bar-wrap"><div class="rb-bar" style="width:${p}%;background:${t.color}"></div></div>
+      <div class="rb-score">${ts.c}/${done}</div>
+    </div>`;
+  }).join("");
+
+  // Difficulty breakdown
+  const diffs=["easy","medium","hard","scenario"];
+  const dColors={easy:"var(--green)",medium:"var(--yellow)",hard:"var(--red)",scenario:"var(--purple)"};
+  const diffRows=diffs.map(d=>{
+    const dq=filteredQ.filter(q=>q.d===d);
+    if(!dq.length)return"";
+    const dc=dq.filter((q,i)=>{const idx=filteredQ.indexOf(q);return idx<cur&&q.a===q.a;}).length;
+    const answered2=filteredQ.slice(0,cur).filter(q=>q.d===d);
+    const dcorr=answered2.filter((q,i)=>{
+      const globalIdx=filteredQ.indexOf(q);
+      return globalIdx<cur;
+    }).length;
+    return"";
+  }).join("");
+
+  area.innerHTML=`<div class="q-area"><div class="results">
+    <div class="result-hero">
+      <div class="result-pct">${pct}%</div>
+      <div class="result-frac">${correct} correct out of ${total} questions answered</div>
+      <div class="result-grade">${grade}</div>
+    </div>
+    <div class="result-grid">
+      <div class="rc"><div class="rc-lbl">correct</div><div class="rc-val${correct===total?" perf":""}">${correct}</div></div>
+      <div class="rc"><div class="rc-lbl">wrong</div><div class="rc-val" style="color:${wrong>0?"var(--red)":"var(--green)"}">${wrong}</div></div>
+      <div class="rc"><div class="rc-lbl">total</div><div class="rc-val">${total}</div></div>
+      <div class="rc"><div class="rc-lbl">accuracy</div><div class="rc-val${pct>=80?" perf":""}">${pct}%</div></div>
+    </div>
+    <div class="result-breakdown">
+      <div class="rb-title">Topic breakdown</div>
+      ${topicRows}
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-green" onclick="setTopic('${topicFilter}')">Retry ↺</button>
+      <button class="btn" onclick="setTopic('all')">Full Quiz (${ALL_Q.length}q)</button>
+      ${TOPICS.map(t=>`<button class="btn" onclick="setTopic('${t.id}')">${t.label}</button>`).join("")}
+    </div>
+  </div></div>`;
+}
+
+function resetQuiz(){setTopic("all");}
+
+// Init
+renderSidebar();
+renderProgress();
+renderQuestion();
+</script>
+</body>
+</html>
